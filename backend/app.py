@@ -1,4 +1,10 @@
 import os
+import sys
+
+base_dir = os.path.abspath(os.path.dirname(__file__))
+if base_dir not in sys.path:
+    sys.path.insert(0, base_dir)
+
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
@@ -11,15 +17,18 @@ from seed import seed_database
 
 
 def create_app():
-    base_dir = os.path.abspath(os.path.dirname(__file__))
     frontend_dist = os.path.abspath(os.path.join(base_dir, "..", "frontend", "dist"))
 
     app = Flask(__name__)
 
+    is_vercel = bool(os.environ.get("VERCEL"))
+    db_path = "/tmp/careernest.db" if is_vercel else os.path.join(base_dir, "careernest.db")
+    upload_dir = "/tmp/uploads" if is_vercel else os.path.join(base_dir, "uploads")
+
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "careernest-college-project-secret-key")
-    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{os.path.join(base_dir, 'careernest.db')}"
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    app.config["UPLOAD_FOLDER"] = os.path.join(base_dir, "uploads")
+    app.config["UPLOAD_FOLDER"] = upload_dir
     app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB limit
 
     CORS(app, resources={r"/api/*": {"origins": "*"}})
@@ -66,7 +75,9 @@ def create_app():
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    app = create_app()
     debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
-    app.run(host="127.0.0.1", port=5001, debug=debug_mode)
+    port = int(os.environ.get("PORT", 5001))
+    app.run(host="127.0.0.1", port=port, debug=debug_mode)
