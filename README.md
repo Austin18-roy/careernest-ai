@@ -67,29 +67,39 @@ stitch_reference/
 
 ## Setup & Running Locally
 
-### 1. Start the Backend (Flask + SQLite)
+### Option 1: Single-Application Mode (Recommended)
+
+Build the React frontend once, then run the single Flask server which serves both the UI and API on `http://127.0.0.1:5001`:
 
 ```bash
-cd backend
+cd frontend
+npm install
+npm run build
+cd ../backend
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 python app.py
 ```
 
-The backend runs on `http://127.0.0.1:5001` and automatically initializes `careernest.db` with sample data on first run.
+Open **`http://127.0.0.1:5001`** in your browser.
 
-### 2. Start the Frontend (React + Vite)
+### Option 2: Separate Dev Servers (Hot Reload)
 
-Open a new terminal:
+Terminal 1 (Backend):
+```bash
+cd backend
+source venv/bin/activate
+python app.py
+```
 
+Terminal 2 (Frontend):
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
 
-The frontend runs on `http://localhost:5173` and proxies `/api` requests to the Flask backend.
+Open `http://localhost:5173` in your browser.
 
 ---
 
