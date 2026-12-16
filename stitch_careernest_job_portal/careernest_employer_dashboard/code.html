@@ -1,0 +1,491 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerNest — Employer Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#17243A',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#243147',
+        'muted-teal': '#268C83',
+        'on-muted-teal': '#0D1521',
+        'teal-text': '#1A6B64',
+        'teal-tint': '#EBF6F5',
+        'on-teal-tint': '#14554F',
+        'surface': '#FFFFFF',
+        'on-surface': '#17243A',
+        'surface-subtle': '#F7F8FA',
+        'on-surface-subtle': '#17243A',
+        'surface-muted': '#EEF1F5',
+        'on-surface-muted': '#4B5565',
+        'outline': '#E2E6EC',
+        'outline-strong': '#CBD2DC',
+        'success': '#1E7E5A',
+        'on-success': '#FFFFFF',
+        'success-tint': '#EAF7F1',
+        'on-success-tint': '#145C41',
+        'warning-tint': '#FEF6E7',
+        'on-warning-tint': '#8A5300',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="w-full lg:w-60 lg:min-h-[1024px] bg-surface border-b lg:border-b-0 lg:border-r border-outline shrink-0 flex flex-col justify-between" aria-label="Employer Sidebar" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-lg flex items-center justify-between border-b border-outline">
+          <a href="#employer-overview" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-teal rounded">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="28" height="28" rx="6" fill="#17243A"></rect>
+              <path d="M8 15.5C8 11.9101 10.9101 9 14.5 9H19.5V12H14.5C12.567 12 11 13.567 11 15.5C11 17.433 12.567 19 14.5 19H19.5V22H14.5C10.9101 22 8 19.0899 8 15.5Z" fill="#FFFFFF"></path>
+              <circle cx="18.5" cy="15.5" r="2.5" fill="#268C83"></circle>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-sm text-on-surface leading-none" data-design-text-token="headline-sm">CareerNest</span>
+              <span class="font-label text-label-sm text-teal-text mt-0.5" data-design-text-token="label-sm">Employer Portal</span>
+            </div>
+          </a>
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+
+        <nav id="sidebar-nav" class="hidden lg:flex flex-col gap-1 p-gutter-md" aria-label="Employer Navigation">
+          <a href="#employer-overview" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="#post-job" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">add_box</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Post a Job</span>
+          </a>
+          <a href="#manage-jobs" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">work_outline</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Manage Jobs</span>
+            </span>
+            <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">4</span>
+          </a>
+          <a href="#applicants" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">group</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Applicants</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-teal-tint text-on-teal-tint font-label text-label-sm tabular-nums" data-design-text-token="label-sm">29</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-gutter-md border-t border-outline">
+        <div class="p-3 rounded bg-surface-subtle border border-outline">
+          <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">TechNova Solutions</p>
+          <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">Verified Campus Recruiter</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Navigation Bar -->
+      <header class="h-16 bg-surface border-b border-outline px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search candidates or posted jobs" placeholder="Search candidates, skills, or job postings..." class="w-full pl-9 pr-3 py-gutter-sm bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none transition-colors duration-state-change ease-state-change">
+        </form>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (3 new applicants)" class="relative inline-flex items-center justify-center w-9 h-9 bg-surface text-on-surface-muted rounded border border-outline hover:bg-surface-subtle hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-teal transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_none</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-muted-teal ring-2 ring-surface"></span>
+          </button>
+
+          <div class="h-6 w-px bg-outline hidden sm:block" aria-hidden="true"></div>
+
+          <div class="flex items-center gap-2.5 px-1.5 py-1">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0" aria-hidden="true">PN</div>
+            <div class="hidden sm:flex flex-col text-left">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">Priya Nair</span>
+              <span class="font-label text-label-sm text-on-surface-muted leading-tight" data-design-text-token="label-sm">TechNova HR</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg max-w-[1200px] w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Employer Overview Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Employer Dashboard</h1>
+            <p class="font-body text-body-md text-on-surface-muted mt-0.5" data-design-text-token="body-md">
+              Post roles, manage active listings, and review AI-ranked student applicants.
+            </p>
+          </div>
+        </div>
+
+        <!-- Three Compact Employer Stats -->
+        <section aria-label="Employer Statistics" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col justify-between h-full">
+            <header class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <h2 class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Active Job Posts</h2>
+              <span class="material-symbols-outlined text-[18px] text-teal-text" aria-hidden="true">work_outline</span>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-metric text-metric-lg text-on-surface tabular-nums" data-design-text-token="metric-lg">4</p>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">1 closing soon</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col justify-between h-full">
+            <header class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <h2 class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Total Applicants</h2>
+              <span class="material-symbols-outlined text-[18px] text-teal-text" aria-hidden="true">group</span>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-metric text-metric-lg text-on-surface tabular-nums" data-design-text-token="metric-lg">29</p>
+              <span class="font-label text-label-sm text-teal-text" data-design-text-token="label-sm">6 above 80% match</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col justify-between h-full">
+            <header class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+              <h2 class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Shortlisted</h2>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">check_circle</span>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-metric text-metric-lg text-on-surface tabular-nums" data-design-text-token="metric-lg">5</p>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Interviews scheduled</span>
+            </div>
+          </article>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left Column: Manage Posted Jobs + Ranked Candidate List -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+            <!-- Manage Posted Jobs -->
+            <section id="manage-jobs" aria-labelledby="manage-jobs-heading" class="bg-surface border border-outline rounded-md p-gutter-md">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-outline mb-3">
+                <h2 id="manage-jobs-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Manage Posted Jobs</h2>
+                <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">4 listings</span>
+              </div>
+
+              <ul id="posted-jobs-list" class="divide-y divide-outline">
+                <li class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Software Developer Intern</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Chennai · ₹15,000–₹25,000/month · 14 applicants</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2 py-0.5 rounded bg-success-tint text-on-success-tint font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+                    <button type="button" class="px-2.5 py-1 rounded border border-outline-strong text-on-surface hover:bg-surface-subtle font-label text-label-sm">
+                      <span data-design-text-token="label-sm">View Applicants</span>
+                    </button>
+                  </div>
+                </li>
+
+                <li class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Junior QA Engineer</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Chennai · ₹3.8–₹4.8 LPA · 9 applicants</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2 py-0.5 rounded bg-success-tint text-on-success-tint font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+                    <button type="button" class="px-2.5 py-1 rounded border border-outline-strong text-on-surface hover:bg-surface-subtle font-label text-label-sm">
+                      <span data-design-text-token="label-sm">View Applicants</span>
+                    </button>
+                  </div>
+                </li>
+
+                <li class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">UI/UX Design Intern</p>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Remote · ₹12,000–₹18,000/month · 6 applicants</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2 py-0.5 rounded bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Closing Soon</span>
+                    <button type="button" class="px-2.5 py-1 rounded border border-outline-strong text-on-surface hover:bg-surface-subtle font-label text-label-sm">
+                      <span data-design-text-token="label-sm">View Applicants</span>
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <!-- View Applicants: Ranked Candidate List -->
+            <section id="applicants" aria-labelledby="applicants-heading" class="bg-surface border border-outline rounded-md p-gutter-md">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-outline mb-3">
+                <div>
+                  <h2 id="applicants-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Ranked Applicants — Software Developer Intern</h2>
+                  <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Ordered by skill matching percentage against Python, React, and SQL.</p>
+                </div>
+              </div>
+
+              <ul class="divide-y divide-outline">
+                <!-- Candidate 1 -->
+                <li class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0" aria-hidden="true">AK</div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Alex Kumar</p>
+                        <span class="px-2 py-0.5 rounded bg-teal-tint text-on-teal-tint font-label text-label-sm tabular-nums" data-design-text-token="label-sm">92% Match</span>
+                      </div>
+                      <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">B.Tech CS · Matched: Python, React, SQL</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" class="shortlist-btn px-3 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md">
+                      <span data-design-text-token="label-md">Shortlist</span>
+                    </button>
+                  </div>
+                </li>
+
+                <!-- Candidate 2 -->
+                <li class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-full bg-surface-muted text-on-surface flex items-center justify-center font-label text-label-md shrink-0" aria-hidden="true">SI</div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sneha Iyer</p>
+                        <span class="px-2 py-0.5 rounded bg-teal-tint text-on-teal-tint font-label text-label-sm tabular-nums" data-design-text-token="label-sm">87% Match</span>
+                      </div>
+                      <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">B.E. IT · Matched: Python, SQL, Flask</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" class="shortlist-btn px-3 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md">
+                      <span data-design-text-token="label-md">Shortlist</span>
+                    </button>
+                  </div>
+                </li>
+
+                <!-- Candidate 3 -->
+                <li class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-full bg-surface-muted text-on-surface flex items-center justify-center font-label text-label-md shrink-0" aria-hidden="true">RV</div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rohan Verma</p>
+                        <span class="px-2 py-0.5 rounded bg-teal-tint text-on-teal-tint font-label text-label-sm tabular-nums" data-design-text-token="label-sm">81% Match</span>
+                      </div>
+                      <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">B.Tech CS · Matched: React, JavaScript, SQL</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" class="shortlist-btn px-3 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md">
+                      <span data-design-text-token="label-md">Shortlist</span>
+                    </button>
+                  </div>
+                </li>
+
+                <!-- Candidate 4 -->
+                <li class="pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-full bg-surface-muted text-on-surface flex items-center justify-center font-label text-label-md shrink-0" aria-hidden="true">MP</div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Meera Patel</p>
+                        <span class="px-2 py-0.5 rounded bg-surface-muted text-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">74% Match</span>
+                      </div>
+                      <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">MCA · Matched: Python, SQL</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" class="shortlist-btn px-3 py-1.5 rounded bg-surface border border-outline-strong text-on-surface hover:bg-surface-subtle font-label text-label-md">
+                      <span data-design-text-token="label-md">Shortlist</span>
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+          </div>
+
+          <!-- Right Column: Post a New Job Form -->
+          <section id="post-job" aria-labelledby="post-job-heading" class="lg:col-span-5 bg-surface border border-outline rounded-md p-gutter-md">
+            <div class="pb-3 border-b border-outline mb-4">
+              <h2 id="post-job-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Post a New Job</h2>
+              <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">Publish a listing to automatically match eligible students.</p>
+            </div>
+
+            <form id="post-job-form" class="flex flex-col gap-3.5">
+              <div>
+                <label for="job-title-input" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Job Title</label>
+                <input id="job-title-input" type="text" required placeholder="e.g. Junior Python Developer" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="job-loc-input" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Location</label>
+                  <input id="job-loc-input" type="text" required placeholder="e.g. Chennai, India" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                </div>
+                <div>
+                  <label for="job-type-input" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Job Type</label>
+                  <select id="job-type-input" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                    <option value="Internship">Internship</option>
+                    <option value="Full-time">Full-time</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="job-salary-input" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Salary / Stipend</label>
+                <input id="job-salary-input" type="text" required placeholder="e.g. ₹15,000–₹25,000/month" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+              </div>
+
+              <div>
+                <label for="job-skills-input" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Required Skills (comma-separated)</label>
+                <input id="job-skills-input" type="text" required placeholder="e.g. Python, React, SQL" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+              </div>
+
+              <div>
+                <label for="job-desc-input" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Description</label>
+                <textarea id="job-desc-input" rows="3" placeholder="Brief summary of responsibilities and qualifications..." class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none"></textarea>
+              </div>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full py-2 bg-primary text-on-primary rounded border border-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">Publish Job Posting</span>
+              </button>
+              <p id="post-job-toast" hidden class="font-label text-label-md text-teal-text" data-design-text-token="label-md">Job posting published to Manage Posted Jobs.</p>
+            </form>
+          </section>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const sidebarNav = document.getElementById('sidebar-nav');
+      if (mobileMenuBtn && sidebarNav) {
+        mobileMenuBtn.addEventListener('click', function () {
+          const isHidden = sidebarNav.classList.contains('hidden');
+          sidebarNav.classList.toggle('hidden', !isHidden);
+          sidebarNav.classList.toggle('flex', isHidden);
+          mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      document.querySelectorAll('.shortlist-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.disabled = true;
+          const span = btn.querySelector('span[data-design-text-token]');
+          if (span) span.textContent = 'Shortlisted';
+          btn.className = 'px-3 py-1.5 rounded bg-success-tint text-on-success-tint font-label text-label-md cursor-default';
+        });
+      });
+
+      const postForm = document.getElementById('post-job-form');
+      const postedList = document.getElementById('posted-jobs-list');
+      const postToast = document.getElementById('post-job-toast');
+      if (postForm && postedList) {
+        postForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const title = document.getElementById('job-title-input').value.trim();
+          const loc = document.getElementById('job-loc-input').value.trim();
+          const sal = document.getElementById('job-salary-input').value.trim();
+          if (!title) return;
+          const li = document.createElement('li');
+          li.className = 'py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+          li.innerHTML = '<div><p class="font-title text-title-md text-on-surface" data-design-text-token="title-md"></p><p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm"></p></div><div class="flex items-center gap-2 shrink-0"><span class="px-2 py-0.5 rounded bg-success-tint text-on-success-tint font-label text-label-sm" data-design-text-token="label-sm">Active</span><button type="button" class="px-2.5 py-1 rounded border border-outline-strong text-on-surface hover:bg-surface-subtle font-label text-label-sm"><span data-design-text-token="label-sm">View Applicants</span></button></div>';
+          li.querySelector('[data-design-text-token="title-md"]').textContent = title;
+          li.querySelector('[data-design-text-token="body-sm"]').textContent = loc + ' · ' + sal + ' · 0 applicants';
+          postedList.prepend(li);
+          postForm.reset();
+          if (postToast) {
+            postToast.hidden = false;
+            setTimeout(function () { postToast.hidden = true; }, 2500);
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

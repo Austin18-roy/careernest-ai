@@ -1,0 +1,589 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerNest — Find Jobs</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#17243A',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#243147',
+        'muted-teal': '#268C83',
+        'on-muted-teal': '#0D1521',
+        'teal-text': '#1A6B64',
+        'teal-tint': '#EBF6F5',
+        'on-teal-tint': '#14554F',
+        'surface': '#FFFFFF',
+        'on-surface': '#17243A',
+        'surface-subtle': '#F7F8FA',
+        'on-surface-subtle': '#17243A',
+        'surface-muted': '#EEF1F5',
+        'on-surface-muted': '#4B5565',
+        'outline': '#E2E6EC',
+        'outline-strong': '#CBD2DC',
+        'success': '#1E7E5A',
+        'on-success': '#FFFFFF',
+        'success-tint': '#EAF7F1',
+        'on-success-tint': '#145C41',
+        'warning-tint': '#FEF6E7',
+        'on-warning-tint': '#8A5300',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="w-full lg:w-60 lg:min-h-[1024px] bg-surface border-b lg:border-b-0 lg:border-r border-outline shrink-0 flex flex-col justify-between" aria-label="Primary Sidebar" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-lg flex items-center justify-between border-b border-outline">
+          <a href="#overview" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-teal rounded">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="28" height="28" rx="6" fill="#17243A"></rect>
+              <path d="M8 15.5C8 11.9101 10.9101 9 14.5 9H19.5V12H14.5C12.567 12 11 13.567 11 15.5C11 17.433 12.567 19 14.5 19H19.5V22H14.5C10.9101 22 8 19.0899 8 15.5Z" fill="#FFFFFF"></path>
+              <circle cx="18.5" cy="15.5" r="2.5" fill="#268C83"></circle>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-sm text-on-surface leading-none" data-design-text-token="headline-sm">CareerNest</span>
+              <span class="font-label text-label-sm text-on-surface-muted mt-0.5" data-design-text-token="label-sm">Job Portal</span>
+            </div>
+          </a>
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+
+        <nav id="sidebar-nav" class="hidden lg:flex flex-col gap-1 p-gutter-md" aria-label="Main Navigation">
+          <a href="#overview" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="#find-jobs" aria-current="page" class="flex items-center justify-between px-3 py-2.5 rounded bg-primary text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">work_outline</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Find Jobs</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-teal-tint text-on-teal-tint font-label text-label-sm tabular-nums" data-design-text-token="label-sm">18</span>
+          </a>
+          <a href="#applications" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">description</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Applications</span>
+            </span>
+            <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">6</span>
+          </a>
+          <a href="#saved-jobs" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">bookmark_border</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Saved Jobs</span>
+            </span>
+            <span id="saved-count-badge" class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">3</span>
+          </a>
+          <a href="#my-profile" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person_outline</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">My Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-gutter-md border-t border-outline">
+        <div class="p-3 rounded bg-surface-subtle border border-outline">
+          <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Resume Sync Active</p>
+          <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">Matches updated from Alex_Resume_2026.pdf</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Navigation Bar -->
+      <header class="h-16 bg-surface border-b border-outline px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <form id="top-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input id="top-search-input" type="search" aria-label="Quick search jobs, skills, or companies" placeholder="Search roles, skills, or companies..." class="w-full pl-9 pr-3 py-gutter-sm bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none transition-colors duration-state-change ease-state-change">
+        </form>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (2 unread)" class="relative inline-flex items-center justify-center w-9 h-9 bg-surface text-on-surface-muted rounded border border-outline hover:bg-surface-subtle hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-teal transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_none</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-muted-teal ring-2 ring-surface"></span>
+          </button>
+
+          <div class="h-6 w-px bg-outline hidden sm:block" aria-hidden="true"></div>
+
+          <a href="#my-profile" class="flex items-center gap-2.5 rounded px-1.5 py-1 hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0" aria-hidden="true">
+              AK
+            </div>
+            <div class="hidden sm:flex flex-col text-left">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">Alex Kumar</span>
+              <span class="font-label text-label-sm text-on-surface-muted leading-tight" data-design-text-token="label-sm">B.Tech CS · Sem 7</span>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg max-w-[1200px] w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Find Jobs</h1>
+            <p class="font-body text-body-md text-on-surface-muted mt-0.5" data-design-text-token="body-md">
+              Browse internships and entry-level roles ranked by your skill match score.
+            </p>
+          </div>
+          <p id="results-count" class="font-label text-label-md text-on-surface-muted tabular-nums" data-design-text-token="label-md">
+            Showing 5 of 18 matched jobs
+          </p>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <section aria-label="Search and Filters" class="bg-surface border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center">
+            <div class="md:col-span-6 relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="filter-keyword" type="search" aria-label="Search by job title, company, or required skill" placeholder="Job title, company, or skill (e.g., Python, React, TechNova)" class="w-full pl-9 pr-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+            </div>
+
+            <div class="md:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+              <select id="filter-location" aria-label="Filter by location" class="w-full px-2.5 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                <option value>All Locations</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Remote">Remote</option>
+              </select>
+
+              <select id="filter-type" aria-label="Filter by job type" class="w-full px-2.5 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                <option value>All Types</option>
+                <option value="Internship">Internship</option>
+                <option value="Full-time">Full-time</option>
+              </select>
+
+              <select id="filter-experience" aria-label="Filter by experience" class="w-full px-2.5 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                <option value>Experience</option>
+                <option value="Fresher">Fresher / Student</option>
+                <option value="0-1 yrs">0–1 Years</option>
+              </select>
+
+              <select id="filter-salary" aria-label="Filter by salary" class="w-full px-2.5 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                <option value>Salary Range</option>
+                <option value="stipend">₹12k–₹25k/mo</option>
+                <option value="lpa">₹4.0–₹6.5 LPA</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Sorted by:</span>
+              <span class="px-2 py-0.5 rounded bg-teal-tint text-on-teal-tint font-label text-label-sm" data-design-text-token="label-sm">Highest Match %</span>
+            </div>
+            <button id="reset-filters-btn" type="button" class="font-label text-label-md text-teal-text hover:underline" data-design-text-token="label-md">
+              Reset filters
+            </button>
+          </div>
+        </section>
+
+        <!-- Job Listing Cards -->
+        <section aria-label="Job Listings" id="jobs-list" class="flex flex-col gap-gutter-md">
+
+          <!-- Job 1 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-keyword="Software Developer Intern TechNova Solutions Chennai Python React SQL" data-location="Chennai" data-type="Internship" data-experience="Fresher" data-salary="stipend" class="job-item bg-surface border border-outline rounded-md p-gutter-md hover:border-outline-strong transition-colors duration-state-change ease-state-change">
+            <header class="flex items-start justify-between gap-gutter-md mb-gutter-sm">
+              <div>
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Software Developer Intern</h2>
+                <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">TechNova Solutions · Chennai, India · Internship · Fresher</p>
+              </div>
+              <span data-component-id="badge-match" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-teal-tint text-on-teal-tint font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">
+                92% Match
+              </span>
+            </header>
+
+            <p class="font-body text-body-sm text-on-surface-muted max-w-prose" data-design-text-token="body-sm">
+              Assist the product engineering team in building internal web modules using React and Python Flask REST endpoints backed by SQL databases.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm mt-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Python</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">React</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">SQL</span>
+              </div>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹15,000–₹25,000/month</p>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-md mt-gutter-md pt-gutter-sm border-t border-outline">
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Posted 2 days ago · 3 of 3 skills matched</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" aria-pressed="false" class="save-job-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 bg-surface text-on-surface rounded border border-outline-strong hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_border</span>
+                  <span data-design-text-token="label-md">Save</span>
+                </button>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="apply-job-btn inline-flex items-center justify-center px-gutter-md py-1.5 bg-primary text-on-primary rounded border border-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Apply Now</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Job 2 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-keyword="Junior Backend Developer Flask CloudPulse Systems Bengaluru Python Flask SQLite REST APIs" data-location="Bengaluru" data-type="Full-time" data-experience="0-1 yrs" data-salary="lpa" class="job-item bg-surface border border-outline rounded-md p-gutter-md hover:border-outline-strong transition-colors duration-state-change ease-state-change">
+            <header class="flex items-start justify-between gap-gutter-md mb-gutter-sm">
+              <div>
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Junior Backend Developer (Flask)</h2>
+                <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">CloudPulse Systems · Bengaluru, India · Full-time · 0–1 Years</p>
+              </div>
+              <span data-component-id="badge-match" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-teal-tint text-on-teal-tint font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">
+                88% Match
+              </span>
+            </header>
+
+            <p class="font-body text-body-sm text-on-surface-muted max-w-prose" data-design-text-token="body-sm">
+              Develop lightweight API services, write SQLite/PostgreSQL migrations, and maintain automated unit tests for data pipelines.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm mt-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Python</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Flask</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">SQLite</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">REST APIs</span>
+              </div>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹4.5–₹6.0 LPA</p>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-md mt-gutter-md pt-gutter-sm border-t border-outline">
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Posted 4 days ago · 3 of 4 skills matched</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" aria-pressed="false" class="save-job-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 bg-surface text-on-surface rounded border border-outline-strong hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_border</span>
+                  <span data-design-text-token="label-md">Save</span>
+                </button>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="apply-job-btn inline-flex items-center justify-center px-gutter-md py-1.5 bg-primary text-on-primary rounded border border-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Apply Now</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Job 3 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-keyword="Frontend Engineering Intern Veridian Tech Hyderabad React JavaScript HTML CSS" data-location="Hyderabad" data-type="Internship" data-experience="Fresher" data-salary="stipend" class="job-item bg-surface border border-outline rounded-md p-gutter-md hover:border-outline-strong transition-colors duration-state-change ease-state-change">
+            <header class="flex items-start justify-between gap-gutter-md mb-gutter-sm">
+              <div>
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Frontend Engineering Intern</h2>
+                <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">Veridian Tech · Hyderabad, India · Internship · Fresher</p>
+              </div>
+              <span data-component-id="badge-match" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-teal-tint text-on-teal-tint font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">
+                84% Match
+              </span>
+            </header>
+
+            <p class="font-body text-body-sm text-on-surface-muted max-w-prose" data-design-text-token="body-sm">
+              Build responsive React components, integrate JSON APIs, and improve accessibility across customer-facing dashboards.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm mt-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">React</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">JavaScript</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">HTML/CSS</span>
+              </div>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹18,000–₹22,000/month</p>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-md mt-gutter-md pt-gutter-sm border-t border-outline">
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Posted 5 days ago · 3 of 3 skills matched</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" aria-pressed="false" class="save-job-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 bg-surface text-on-surface rounded border border-outline-strong hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_border</span>
+                  <span data-design-text-token="label-md">Save</span>
+                </button>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="apply-job-btn inline-flex items-center justify-center px-gutter-md py-1.5 bg-primary text-on-primary rounded border border-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Apply Now</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Job 4 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-keyword="Data Analyst Intern FinEdge Analytics Remote Python SQL Pandas" data-location="Remote" data-type="Internship" data-experience="Fresher" data-salary="stipend" class="job-item bg-surface border border-outline rounded-md p-gutter-md hover:border-outline-strong transition-colors duration-state-change ease-state-change">
+            <header class="flex items-start justify-between gap-gutter-md mb-gutter-sm">
+              <div>
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Data Analyst Intern</h2>
+                <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">FinEdge Analytics · Remote, India · Internship · Fresher</p>
+              </div>
+              <span data-component-id="badge-match" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-teal-tint text-on-teal-tint font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">
+                79% Match
+              </span>
+            </header>
+
+            <p class="font-body text-body-sm text-on-surface-muted max-w-prose" data-design-text-token="body-sm">
+              Clean and query weekly transaction datasets using SQL and Python scripts to prepare internal summary reports.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm mt-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Python</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">SQL</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Pandas</span>
+              </div>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹12,000–₹18,000/month</p>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-md mt-gutter-md pt-gutter-sm border-t border-outline">
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Posted 1 week ago · 2 of 3 skills matched</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" aria-pressed="false" class="save-job-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 bg-surface text-on-surface rounded border border-outline-strong hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_border</span>
+                  <span data-design-text-token="label-md">Save</span>
+                </button>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="apply-job-btn inline-flex items-center justify-center px-gutter-md py-1.5 bg-primary text-on-primary rounded border border-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Apply Now</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Job 5 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-keyword="Associate Full Stack Developer NexaGrid Labs Chennai React Python Git" data-location="Chennai" data-type="Full-time" data-experience="0-1 yrs" data-salary="lpa" class="job-item bg-surface border border-outline rounded-md p-gutter-md hover:border-outline-strong transition-colors duration-state-change ease-state-change">
+            <header class="flex items-start justify-between gap-gutter-md mb-gutter-sm">
+              <div>
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Associate Full Stack Developer</h2>
+                <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">NexaGrid Labs · Chennai, India · Full-time · 0–1 Years</p>
+              </div>
+              <span data-component-id="badge-match" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-teal-tint text-on-teal-tint font-label text-label-md tabular-nums shrink-0" data-design-text-token="label-md">
+                76% Match
+              </span>
+            </header>
+
+            <p class="font-body text-body-sm text-on-surface-muted max-w-prose" data-design-text-token="body-sm">
+              Work on student-facing SaaS tools using React on the frontend and Python services with SQLite/PostgreSQL storage.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm mt-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">React</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Python</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Git</span>
+              </div>
+              <p class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹4.0–₹5.5 LPA</p>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-md mt-gutter-md pt-gutter-sm border-t border-outline">
+              <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Posted 1 week ago · 2 of 3 skills matched</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" aria-pressed="false" class="save-job-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 bg-surface text-on-surface rounded border border-outline-strong hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_border</span>
+                  <span data-design-text-token="label-md">Save</span>
+                </button>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="apply-job-btn inline-flex items-center justify-center px-gutter-md py-1.5 bg-primary text-on-primary rounded border border-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Apply Now</span>
+                </button>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Empty State -->
+          <div id="empty-filter-state" hidden class="bg-surface border border-outline rounded-md p-gutter-lg text-center">
+            <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">No jobs match your current filters</p>
+            <p class="font-body text-body-sm text-on-surface-muted mt-1" data-design-text-token="body-sm">Clear one or more filters to view all 18 recommended roles.</p>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const sidebarNav = document.getElementById('sidebar-nav');
+      if (mobileMenuBtn && sidebarNav) {
+        mobileMenuBtn.addEventListener('click', function () {
+          const isHidden = sidebarNav.classList.contains('hidden');
+          sidebarNav.classList.toggle('hidden', !isHidden);
+          sidebarNav.classList.toggle('flex', isHidden);
+          mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      const topSearch = document.getElementById('top-search-input');
+      const keywordInput = document.getElementById('filter-keyword');
+      const locSelect = document.getElementById('filter-location');
+      const typeSelect = document.getElementById('filter-type');
+      const expSelect = document.getElementById('filter-experience');
+      const salSelect = document.getElementById('filter-salary');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      const resultsCount = document.getElementById('results-count');
+      const emptyState = document.getElementById('empty-filter-state');
+      const jobItems = Array.from(document.querySelectorAll('.job-item'));
+
+      function applyFilters() {
+        const q = (keywordInput.value || topSearch.value || '').trim().toLowerCase();
+        const loc = locSelect.value;
+        const type = typeSelect.value;
+        const exp = expSelect.value;
+        const sal = salSelect.value;
+        let visible = 0;
+
+        jobItems.forEach(function (item) {
+          const kw = (item.getAttribute('data-keyword') || '').toLowerCase();
+          const matchKw = !q || kw.includes(q);
+          const matchLoc = !loc || item.getAttribute('data-location') === loc;
+          const matchType = !type || item.getAttribute('data-type') === type;
+          const matchExp = !exp || item.getAttribute('data-experience') === exp;
+          const matchSal = !sal || item.getAttribute('data-salary') === sal;
+          const show = matchKw && matchLoc && matchType && matchExp && matchSal;
+          item.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        if (resultsCount) {
+          resultsCount.textContent = 'Showing ' + visible + ' of 18 matched jobs';
+        }
+        if (emptyState) {
+          emptyState.hidden = visible > 0;
+        }
+      }
+
+      [keywordInput, topSearch].forEach(function (el) {
+        if (el) el.addEventListener('input', function () {
+          if (el === topSearch && keywordInput) keywordInput.value = topSearch.value;
+          applyFilters();
+        });
+      });
+      [locSelect, typeSelect, expSelect, salSelect].forEach(function (el) {
+        if (el) el.addEventListener('change', applyFilters);
+      });
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          if (keywordInput) keywordInput.value = '';
+          if (topSearch) topSearch.value = '';
+          if (locSelect) locSelect.value = '';
+          if (typeSelect) typeSelect.value = '';
+          if (expSelect) expSelect.value = '';
+          if (salSelect) salSelect.value = '';
+          applyFilters();
+        });
+      }
+
+      const savedBadge = document.getElementById('saved-count-badge');
+      let savedCount = 3;
+      document.querySelectorAll('.save-job-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const isSaved = btn.getAttribute('aria-pressed') === 'true';
+          const next = !isSaved;
+          btn.setAttribute('aria-pressed', String(next));
+          const icon = btn.querySelector('.material-symbols-outlined');
+          const label = btn.querySelector('span[data-design-text-token]');
+          if (next) {
+            if (icon) icon.textContent = 'bookmark';
+            if (label) label.textContent = 'Saved';
+            btn.classList.add('border-muted-teal', 'text-teal-text', 'bg-teal-tint');
+            btn.classList.remove('bg-surface', 'text-on-surface', 'border-outline-strong');
+            savedCount += 1;
+          } else {
+            if (icon) icon.textContent = 'bookmark_border';
+            if (label) label.textContent = 'Save';
+            btn.classList.remove('border-muted-teal', 'text-teal-text', 'bg-teal-tint');
+            btn.classList.add('bg-surface', 'text-on-surface', 'border-outline-strong');
+            savedCount = Math.max(0, savedCount - 1);
+          }
+          if (savedBadge) savedBadge.textContent = String(savedCount);
+        });
+      });
+
+      document.querySelectorAll('.apply-job-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.disabled = true;
+          const label = btn.querySelector('span[data-design-text-token]');
+          if (label) label.textContent = 'Applied';
+          btn.classList.add('opacity-60', 'cursor-not-allowed');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

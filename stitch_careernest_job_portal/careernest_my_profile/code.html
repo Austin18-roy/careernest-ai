@@ -1,0 +1,490 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerNest — My Profile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#17243A',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#243147',
+        'muted-teal': '#268C83',
+        'on-muted-teal': '#0D1521',
+        'teal-text': '#1A6B64',
+        'teal-tint': '#EBF6F5',
+        'on-teal-tint': '#14554F',
+        'surface': '#FFFFFF',
+        'on-surface': '#17243A',
+        'surface-subtle': '#F7F8FA',
+        'on-surface-subtle': '#17243A',
+        'surface-muted': '#EEF1F5',
+        'on-surface-muted': '#4B5565',
+        'outline': '#E2E6EC',
+        'outline-strong': '#CBD2DC',
+        'success': '#1E7E5A',
+        'on-success': '#FFFFFF',
+        'success-tint': '#EAF7F1',
+        'on-success-tint': '#145C41',
+        'warning-tint': '#FEF6E7',
+        'on-warning-tint': '#8A5300',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="w-full lg:w-60 lg:min-h-[1024px] bg-surface border-b lg:border-b-0 lg:border-r border-outline shrink-0 flex flex-col justify-between" aria-label="Primary Sidebar" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div>
+        <div class="h-16 px-gutter-lg flex items-center justify-between border-b border-outline">
+          <a href="#overview" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-teal rounded">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="28" height="28" rx="6" fill="#17243A"></rect>
+              <path d="M8 15.5C8 11.9101 10.9101 9 14.5 9H19.5V12H14.5C12.567 12 11 13.567 11 15.5C11 17.433 12.567 19 14.5 19H19.5V22H14.5C10.9101 22 8 19.0899 8 15.5Z" fill="#FFFFFF"></path>
+              <circle cx="18.5" cy="15.5" r="2.5" fill="#268C83"></circle>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-sm text-on-surface leading-none" data-design-text-token="headline-sm">CareerNest</span>
+              <span class="font-label text-label-sm text-on-surface-muted mt-0.5" data-design-text-token="label-sm">Job Portal</span>
+            </div>
+          </a>
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+
+        <nav id="sidebar-nav" class="hidden lg:flex flex-col gap-1 p-gutter-md" aria-label="Main Navigation">
+          <a href="#overview" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="#find-jobs" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">work_outline</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Find Jobs</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-teal-tint text-on-teal-tint font-label text-label-sm tabular-nums" data-design-text-token="label-sm">18</span>
+          </a>
+          <a href="#applications" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">description</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Applications</span>
+            </span>
+            <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">6</span>
+          </a>
+          <a href="#saved-jobs" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">bookmark_border</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Saved Jobs</span>
+            </span>
+            <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">3</span>
+          </a>
+          <a href="#my-profile" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">person_outline</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">My Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-gutter-md border-t border-outline">
+        <div class="p-3 rounded bg-surface-subtle border border-outline">
+          <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Resume Sync Active</p>
+          <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">Matches updated from Alex_Resume_2026.pdf</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Navigation Bar -->
+      <header class="h-16 bg-surface border-b border-outline px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search roles, skills, or companies" placeholder="Search roles, skills, or companies..." class="w-full pl-9 pr-3 py-gutter-sm bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none transition-colors duration-state-change ease-state-change">
+        </form>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (2 unread)" class="relative inline-flex items-center justify-center w-9 h-9 bg-surface text-on-surface-muted rounded border border-outline hover:bg-surface-subtle hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-teal transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_none</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-muted-teal ring-2 ring-surface"></span>
+          </button>
+
+          <div class="h-6 w-px bg-outline hidden sm:block" aria-hidden="true"></div>
+
+          <a href="#my-profile" class="flex items-center gap-2.5 rounded px-1.5 py-1 hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0" aria-hidden="true">AK</div>
+            <div class="hidden sm:flex flex-col text-left">
+              <span class="font-title text-title-md text-on-surface leading-tight" data-design-text-token="title-md">Alex Kumar</span>
+              <span class="font-label text-label-sm text-on-surface-muted leading-tight" data-design-text-token="label-sm">B.Tech CS · Sem 7</span>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg max-w-[1200px] w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Page Header & Profile Completion Indicator -->
+        <section class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-headline-md shrink-0" aria-hidden="true">AK</div>
+            <div>
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">My Profile</h1>
+              <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">
+                Keep your qualifications, skills, and resume updated for accurate job matching.
+              </p>
+            </div>
+          </div>
+
+          <div class="w-full md:w-80 shrink-0 bg-surface-subtle border border-outline rounded p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Profile Completion</span>
+              <span id="profile-pct" class="font-label text-label-md text-teal-text tabular-nums" data-design-text-token="label-md">85%</span>
+            </div>
+            <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden" role="progressbar" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100" aria-label="Profile completion 85 percent">
+              <div class="h-full bg-muted-teal rounded-full" style="width: 85%;"></div>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-muted mt-2" data-design-text-token="body-sm">
+              Add your GitHub URL below to reach 100%.
+            </p>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left Column: Personal Info, Education, Experience -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+            <!-- Personal Information -->
+            <section aria-labelledby="personal-heading" class="bg-surface border border-outline rounded-md p-gutter-lg">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-outline mb-4">
+                <h2 id="personal-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Personal Information</h2>
+                <button id="save-profile-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-gutter-md py-1.5 bg-primary text-on-primary rounded border border-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Save Changes</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label for="full-name" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Full Name</label>
+                  <input id="full-name" type="text" value="Alex Kumar" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                </div>
+                <div>
+                  <label for="email-addr" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Email Address</label>
+                  <input id="email-addr" type="email" value="alex.kumar@cs.edu.in" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                </div>
+                <div>
+                  <label for="phone-num" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Phone</label>
+                  <input id="phone-num" type="tel" value="+91 98401 23456" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface tabular-nums focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                </div>
+                <div>
+                  <label for="city-loc" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">Preferred Location</label>
+                  <input id="city-loc" type="text" value="Chennai, India" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="github-url" class="block font-label text-label-md text-on-surface mb-1" data-design-text-token="label-md">GitHub Profile URL</label>
+                  <input id="github-url" type="url" placeholder="https://github.com/alexkumar-dev" class="w-full px-3 py-2 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                </div>
+              </div>
+              <p id="save-toast" hidden class="mt-3 font-label text-label-md text-teal-text" data-design-text-token="label-md">Profile details saved.</p>
+            </section>
+
+            <!-- Education & Qualifications -->
+            <section aria-labelledby="education-heading" class="bg-surface border border-outline rounded-md p-gutter-lg">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-outline mb-4">
+                <h2 id="education-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Education &amp; Qualifications</h2>
+                <button type="button" class="px-3 py-1 bg-surface text-on-surface rounded border border-outline-strong hover:bg-surface-subtle font-label text-label-md">
+                  <span data-design-text-token="label-md">+ Add</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-4">
+                <div class="p-3.5 rounded bg-surface-subtle border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">B.Tech in Computer Science &amp; Engineering</h3>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">SRM Institute of Science &amp; Technology · Chennai</p>
+                  </div>
+                  <div class="text-left sm:text-right shrink-0">
+                    <p class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">2023 – 2027</p>
+                    <p class="font-label text-label-sm text-teal-text tabular-nums" data-design-text-token="label-sm">CGPA: 8.6 / 10</p>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded bg-surface-subtle border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Higher Secondary (Class XII, CBSE)</h3>
+                    <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">DAV Senior Secondary School · Chennai</p>
+                  </div>
+                  <div class="text-left sm:text-right shrink-0">
+                    <p class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">2023</p>
+                    <p class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">91.4%</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Experience Section -->
+            <section aria-labelledby="experience-heading" class="bg-surface border border-outline rounded-md p-gutter-lg">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-outline mb-4">
+                <h2 id="experience-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Experience &amp; Projects</h2>
+                <button type="button" class="px-3 py-1 bg-surface text-on-surface rounded border border-outline-strong hover:bg-surface-subtle font-label text-label-md">
+                  <span data-design-text-token="label-md">+ Add</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col gap-4">
+                <article class="p-3.5 rounded bg-surface-subtle border border-outline">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
+                    <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Web Development Intern · PixelCraft Digital</h3>
+                    <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">May 2026 – Jul 2026</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                    Built reusable React form components and connected REST APIs in Python Flask for an internal attendance tracker.
+                  </p>
+                </article>
+
+                <article class="p-3.5 rounded bg-surface-subtle border border-outline">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
+                    <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Campus Placement Portal (Academic Project)</h3>
+                    <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">Jan 2026 – Apr 2026</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                    Designed a SQLite schema and cosine-similarity skill matcher in Python to rank student resumes against job descriptions.
+                  </p>
+                </article>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- Right Column: Editable Skills + Resume Upload -->
+          <aside class="lg:col-span-4 flex flex-col gap-gutter-lg" aria-label="Skills and Resume">
+
+            <!-- Editable Skill Tags -->
+            <section aria-labelledby="skills-heading" class="bg-surface border border-outline rounded-md p-gutter-md">
+              <div class="pb-3 border-b border-outline mb-3">
+                <h2 id="skills-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Skills</h2>
+                <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">Add or remove skills to update your job match scores.</p>
+              </div>
+
+              <div id="skill-tags-container" class="flex flex-wrap gap-2 mb-4">
+                <span class="skill-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-teal-tint text-on-teal-tint font-label text-label-md">
+                  <span data-design-text-token="label-md">Python</span>
+                  <button type="button" aria-label="Remove Python" class="remove-skill-btn hover:text-on-surface leading-none">×</button>
+                </span>
+                <span class="skill-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-teal-tint text-on-teal-tint font-label text-label-md">
+                  <span data-design-text-token="label-md">React</span>
+                  <button type="button" aria-label="Remove React" class="remove-skill-btn hover:text-on-surface leading-none">×</button>
+                </span>
+                <span class="skill-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-teal-tint text-on-teal-tint font-label text-label-md">
+                  <span data-design-text-token="label-md">SQL</span>
+                  <button type="button" aria-label="Remove SQL" class="remove-skill-btn hover:text-on-surface leading-none">×</button>
+                </span>
+                <span class="skill-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-muted text-on-surface font-label text-label-md">
+                  <span data-design-text-token="label-md">Flask</span>
+                  <button type="button" aria-label="Remove Flask" class="remove-skill-btn hover:text-on-surface leading-none">×</button>
+                </span>
+                <span class="skill-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-muted text-on-surface font-label text-label-md">
+                  <span data-design-text-token="label-md">SQLite</span>
+                  <button type="button" aria-label="Remove SQLite" class="remove-skill-btn hover:text-on-surface leading-none">×</button>
+                </span>
+                <span class="skill-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-muted text-on-surface font-label text-label-md">
+                  <span data-design-text-token="label-md">JavaScript</span>
+                  <button type="button" aria-label="Remove JavaScript" class="remove-skill-btn hover:text-on-surface leading-none">×</button>
+                </span>
+                <span class="skill-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-muted text-on-surface font-label text-label-md">
+                  <span data-design-text-token="label-md">Git</span>
+                  <button type="button" aria-label="Remove Git" class="remove-skill-btn hover:text-on-surface leading-none">×</button>
+                </span>
+              </div>
+
+              <form id="add-skill-form" class="flex items-center gap-2">
+                <input id="new-skill-input" type="text" aria-label="Add a new skill" placeholder="Add skill (e.g. Docker)" class="flex-1 min-w-0 px-2.5 py-1.5 bg-surface-subtle border border-outline rounded text-body-sm text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-muted-teal focus:ring-1 focus:ring-muted-teal focus:outline-none">
+                <button type="submit" class="px-3 py-1.5 bg-primary text-on-primary rounded border border-primary hover:bg-primary-hover font-label text-label-md shrink-0">
+                  <span data-design-text-token="label-md">Add</span>
+                </button>
+              </form>
+            </section>
+
+            <!-- Resume Upload Section -->
+            <section aria-labelledby="resume-heading" class="bg-surface border border-outline rounded-md p-gutter-md">
+              <div class="pb-3 border-b border-outline mb-3">
+                <h2 id="resume-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Resume</h2>
+                <p class="font-body text-body-sm text-on-surface-muted mt-0.5" data-design-text-token="body-sm">PDF or DOCX up to 5 MB.</p>
+              </div>
+
+              <div class="p-3 rounded bg-surface-subtle border border-outline flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="material-symbols-outlined text-[20px] text-teal-text shrink-0" aria-hidden="true">picture_as_pdf</span>
+                  <div class="min-w-0">
+                    <p id="resume-filename" class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Alex_Resume_2026.pdf</p>
+                    <p class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">412 KB · Uploaded Dec 10</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-success-tint text-on-success-tint font-label text-label-sm shrink-0" data-design-text-token="label-sm">Parsed</span>
+              </div>
+
+              <label for="resume-file-input" class="flex flex-col items-center justify-center gap-1.5 p-4 border border-dashed border-outline-strong rounded bg-surface-subtle hover:bg-surface cursor-pointer text-center transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[22px] text-teal-text" aria-hidden="true">upload_file</span>
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Upload new resume</span>
+                <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Click to browse local file</span>
+                <input id="resume-file-input" type="file" accept=".pdf,.doc,.docx" class="sr-only">
+              </label>
+            </section>
+
+          </aside>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const sidebarNav = document.getElementById('sidebar-nav');
+      if (mobileMenuBtn && sidebarNav) {
+        mobileMenuBtn.addEventListener('click', function () {
+          const isHidden = sidebarNav.classList.contains('hidden');
+          sidebarNav.classList.toggle('hidden', !isHidden);
+          sidebarNav.classList.toggle('flex', isHidden);
+          mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      const saveBtn = document.getElementById('save-profile-btn');
+      const saveToast = document.getElementById('save-toast');
+      if (saveBtn && saveToast) {
+        saveBtn.addEventListener('click', function () {
+          saveToast.hidden = false;
+          setTimeout(function () { saveToast.hidden = true; }, 2500);
+        });
+      }
+
+      const container = document.getElementById('skill-tags-container');
+      const addForm = document.getElementById('add-skill-form');
+      const skillInput = document.getElementById('new-skill-input');
+
+      function bindRemove(btn) {
+        btn.addEventListener('click', function () {
+          const chip = btn.closest('.skill-chip');
+          if (chip) chip.remove();
+        });
+      }
+      document.querySelectorAll('.remove-skill-btn').forEach(bindRemove);
+
+      if (addForm && skillInput && container) {
+        addForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const val = skillInput.value.trim();
+          if (!val) return;
+          const chip = document.createElement('span');
+          chip.className = 'skill-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-muted text-on-surface font-label text-label-md';
+          const textSpan = document.createElement('span');
+          textSpan.setAttribute('data-design-text-token', 'label-md');
+          textSpan.textContent = val;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', 'Remove ' + val);
+          btn.className = 'remove-skill-btn hover:text-on-surface leading-none';
+          btn.innerHTML = '&times;';
+          bindRemove(btn);
+          chip.appendChild(textSpan);
+          chip.appendChild(btn);
+          container.appendChild(chip);
+          skillInput.value = '';
+        });
+      }
+
+      const resumeInput = document.getElementById('resume-file-input');
+      const resumeName = document.getElementById('resume-filename');
+      if (resumeInput && resumeName) {
+        resumeInput.addEventListener('change', function () {
+          if (resumeInput.files && resumeInput.files[0]) {
+            resumeName.textContent = resumeInput.files[0].name;
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
