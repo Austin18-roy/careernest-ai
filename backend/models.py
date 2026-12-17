@@ -143,14 +143,26 @@ class Job(db.Model):
     job_type = db.Column(db.String(40), nullable=False, default="Internship")  # Internship | Full-time
     experience_level = db.Column(db.String(40), nullable=False, default="Fresher")  # Fresher | 0-1 yrs
     salary_range = db.Column(db.String(80), nullable=False)
+    salary_min = db.Column(db.Integer, default=0)
+    salary_max = db.Column(db.Integer, default=0)
+    work_mode = db.Column(db.String(40), nullable=False, default="On-site")  # On-site | Hybrid | Remote
+    industry = db.Column(db.String(80), nullable=False, default="Software & IT")
     required_skills = db.Column(db.Text, nullable=False, default="")  # comma-separated
     qualifications = db.Column(db.Text, default="")
+    responsibilities = db.Column(db.Text, default="")
+    benefits = db.Column(db.Text, default="")
     description = db.Column(db.Text, nullable=False, default="")
+    total_openings = db.Column(db.Integer, nullable=False, default=1)
+    positions_filled = db.Column(db.Integer, nullable=False, default=0)
     status = db.Column(db.String(30), default="Active")  # Active | Closing Soon | Closed
     created_at = db.Column(db.DateTime, default=utc_now)
 
     applications = db.relationship("Application", backref="job", lazy=True, cascade="all, delete-orphan")
     saved_by = db.relationship("SavedJob", backref="job", lazy=True, cascade="all, delete-orphan")
+
+    @property
+    def remaining_openings(self):
+        return max(0, (self.total_openings or 1) - (self.positions_filled or 0))
 
     def skills_list(self):
         return [s.strip() for s in (self.required_skills or "").split(",") if s.strip()]
@@ -163,12 +175,21 @@ class Job(db.Model):
             "company": self.company,
             "location": self.location,
             "job_type": self.job_type,
+            "work_mode": self.work_mode or "On-site",
+            "industry": self.industry or "Software & IT",
             "experience_level": self.experience_level,
             "salary_range": self.salary_range,
+            "salary_min": self.salary_min or 0,
+            "salary_max": self.salary_max or 0,
             "required_skills": self.skills_list(),
             "required_skills_raw": self.required_skills,
             "qualifications": self.qualifications or "",
+            "responsibilities": self.responsibilities or "",
+            "benefits": self.benefits or "",
             "description": self.description or "",
+            "total_openings": self.total_openings if self.total_openings is not None else 1,
+            "positions_filled": self.positions_filled if self.positions_filled is not None else 0,
+            "remaining_openings": self.remaining_openings,
             "status": self.status,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }

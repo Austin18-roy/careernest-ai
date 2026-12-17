@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 function formatRelativeDate(isoString) {
   if (!isoString) return 'Recently';
@@ -18,15 +19,20 @@ export default function JobCard({
   showMissingSkills = true,
 }) {
   const isBusy = busyJobId === job.id;
+  const isClosedOrFilled = job.status === 'Closed' || (job.remaining_openings ?? 1) <= 0;
   const matchedSet = new Set((job.matching_skills || []).map((s) => s.toLowerCase()));
 
   return (
     <article className="card card-hover">
       <header className="flex-between" style={{ alignItems: 'flex-start', marginBottom: '8px' }}>
         <div>
-          <h3 className="headline-sm">{job.title}</h3>
+          <h3 className="headline-sm">
+            <Link to={`/jobs/${job.id}`} className="link-action" style={{ color: 'var(--color-on-surface)', fontSize: 'inherit', fontWeight: 'inherit' }}>
+              {job.title}
+            </Link>
+          </h3>
           <p className="body-sm text-muted mt-xs">
-            {job.company} · {job.location} · {job.job_type} · {job.experience_level}
+            {job.company} · {job.location} ({job.work_mode || 'On-site'}) · {job.job_type} · {job.experience_level}
           </p>
         </div>
         <span className="badge badge-match tabular-nums">{job.match_score}% Match</span>
@@ -65,10 +71,17 @@ export default function JobCard({
       <footer className="job-card-footer">
         <span className="body-sm text-muted">
           {formatRelativeDate(job.created_at)} · {(job.matching_skills || []).length} of{' '}
-          {(job.required_skills || []).length} skills matched
+          {(job.required_skills || []).length} skills matched ·{' '}
+          <span className="tabular-nums">
+            {isClosedOrFilled ? 'Positions filled' : `${job.remaining_openings ?? 1} opening${(job.remaining_openings ?? 1) === 1 ? '' : 's'} left`}
+          </span>
         </span>
 
-        <div className="flex-row gap-sm">
+        <div className="flex-row flex-wrap gap-sm">
+          <Link to={`/jobs/${job.id}`} className="btn btn-secondary">
+            View Details
+          </Link>
+
           <button
             type="button"
             disabled={isBusy}
@@ -84,13 +97,15 @@ export default function JobCard({
 
           <button
             type="button"
-            disabled={isBusy || job.is_applied}
+            disabled={isBusy || job.is_applied || isClosedOrFilled}
             className="btn btn-primary"
             onClick={() => onApply(job)}
           >
             <span>
               {job.is_applied
                 ? `Applied${job.application_status ? ` (${job.application_status})` : ''}`
+                : isClosedOrFilled
+                ? 'Closed'
                 : isBusy
                 ? 'Applying...'
                 : 'Apply Now'}

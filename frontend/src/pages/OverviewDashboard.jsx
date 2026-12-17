@@ -30,9 +30,10 @@ export default function OverviewDashboard({ user, onLogout }) {
   const [busyJobId, setBusyJobId] = useState(null);
   const [searchFilter, setSearchFilter] = useState('');
 
-  const loadDashboard = async () => {
+  const loadDashboard = async (query = searchFilter) => {
     try {
-      const res = await apiRequest('/jobs/dashboard');
+      const qs = query.trim() ? `?keyword=${encodeURIComponent(query.trim())}` : '';
+      const res = await apiRequest(`/jobs/dashboard${qs}`);
       setData(res);
     } catch (err) {
       setError(err.message);
@@ -42,8 +43,8 @@ export default function OverviewDashboard({ user, onLogout }) {
   };
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    loadDashboard(searchFilter);
+  }, [searchFilter]);
 
   const handleSaveToggle = async (job) => {
     setBusyJobId(job.id);
@@ -79,13 +80,7 @@ export default function OverviewDashboard({ user, onLogout }) {
 
   const stats = data?.stats || {};
   const completion = data?.completion || { percentage: 0, next_tip: '' };
-  const recommendedJobs = (data?.recommended_jobs || []).filter((job) => {
-    if (!searchFilter.trim()) return true;
-    const q = searchFilter.toLowerCase();
-    return `${job.title} ${job.company} ${(job.required_skills || []).join(' ')} ${job.location}`
-      .toLowerCase()
-      .includes(q);
-  });
+  const recommendedJobs = data?.recommended_jobs || [];
 
   const firstName = (user?.name || 'there').split(' ')[0];
   const topSkillNames = (data?.skills || []).slice(0, 3).map((s) => s.name).join(', ');

@@ -8,7 +8,7 @@ if base_dir not in sys.path:
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
-from database import db
+from database import db, migrate_database
 from routes.auth import auth_bp
 from routes.profile import profile_bp
 from routes.jobs import jobs_bp
@@ -70,6 +70,7 @@ def create_app():
     with app.app_context():
         os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
         db.create_all()
+        migrate_database(db.engine)
         seed_database()
 
     return app

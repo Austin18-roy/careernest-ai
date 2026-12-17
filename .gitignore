@@ -3,6 +3,7 @@ backend/venv/
 **/__pycache__/
 *.pyc
 backend/*.db
+backend/*.db.bak
 backend/uploads/*.pdf
 
 # Node / Frontend

@@ -9,8 +9,10 @@ export default function FindJobsPage({ user, onLogout }) {
   const [keyword, setKeyword] = useState(searchParams.get('q') || '');
   const [location, setLocation] = useState('');
   const [jobType, setJobType] = useState('');
+  const [workMode, setWorkMode] = useState('');
   const [experience, setExperience] = useState('');
   const [salary, setSalary] = useState('');
+  const [sortBy, setSortBy] = useState('relevance');
 
   const [jobs, setJobs] = useState([]);
   const [counts, setCounts] = useState({ jobs: 0, saved: 0, applications: 0 });
@@ -27,8 +29,10 @@ export default function FindJobsPage({ user, onLogout }) {
       if (keyword.trim()) params.set('keyword', keyword.trim());
       if (location) params.set('location', location);
       if (jobType) params.set('job_type', jobType);
+      if (workMode) params.set('work_mode', workMode);
       if (experience) params.set('experience', experience);
       if (salary) params.set('salary', salary);
+      if (sortBy) params.set('sort', sortBy);
 
       const data = await apiRequest(`/jobs?${params.toString()}`);
       setJobs(data.jobs || []);
@@ -42,7 +46,7 @@ export default function FindJobsPage({ user, onLogout }) {
     } finally {
       setLoading(false);
     }
-  }, [keyword, location, jobType, experience, salary]);
+  }, [keyword, location, jobType, workMode, experience, salary, sortBy]);
 
   useEffect(() => {
     fetchJobs();
@@ -86,8 +90,10 @@ export default function FindJobsPage({ user, onLogout }) {
     setKeyword('');
     setLocation('');
     setJobType('');
+    setWorkMode('');
     setExperience('');
     setSalary('');
+    setSortBy('relevance');
   };
 
   return (
@@ -165,6 +171,18 @@ export default function FindJobsPage({ user, onLogout }) {
 
             <select
               className="select"
+              value={workMode}
+              onChange={(e) => setWorkMode(e.target.value)}
+              aria-label="Filter by work mode"
+            >
+              <option value="">Work Mode</option>
+              <option value="On-site">On-site</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Remote">Remote</option>
+            </select>
+
+            <select
+              className="select"
               value={experience}
               onChange={(e) => setExperience(e.target.value)}
               aria-label="Filter by experience"
@@ -192,8 +210,18 @@ export default function FindJobsPage({ user, onLogout }) {
           style={{ paddingTop: '10px', borderTop: '1px solid var(--color-outline)' }}
         >
           <div className="flex-row gap-sm">
-            <span className="label-sm text-muted">Sorted by:</span>
-            <span className="badge badge-sm badge-match">Highest Match %</span>
+            <label htmlFor="sort-jobs-select" className="label-sm text-muted">Sort by:</label>
+            <select
+              id="sort-jobs-select"
+              className="select"
+              style={{ width: 'auto', padding: '4px 10px', fontSize: '12px' }}
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value="relevance">Relevance &amp; Match %</option>
+              <option value="newest">Newest First</option>
+              <option value="salary">Highest Salary</option>
+            </select>
           </div>
           <button type="button" className="link-action" onClick={resetFilters}>
             Reset filters

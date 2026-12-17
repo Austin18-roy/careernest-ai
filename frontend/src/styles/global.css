@@ -319,7 +319,7 @@ textarea {
   display: flex;
   align-items: center;
   width: 100%;
-  max-width: 420px;
+  max-width: 520px;
 }
 
 .topbar-search .search-icon {
@@ -426,7 +426,7 @@ textarea {
   background: var(--color-surface);
   border: 1px solid var(--color-outline);
   border-radius: var(--radius-lg);
-  padding: var(--space-md);
+  padding: 18px 20px;
 }
 
 .card-lg {
@@ -476,7 +476,7 @@ textarea {
 
 @media (min-width: 1024px) {
   .two-col-grid {
-    grid-template-columns: 8fr 4fr;
+    grid-template-columns: 9fr 3fr;
   }
   .two-col-grid.employer-split {
     grid-template-columns: 7fr 5fr;
@@ -519,7 +519,7 @@ textarea {
 
 @media (min-width: 640px) {
   .filter-selects {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
   }
 }
 

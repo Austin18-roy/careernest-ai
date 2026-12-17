@@ -20,11 +20,17 @@ const EMPTY_JOB_FORM = {
   title: '',
   location: '',
   job_type: 'Internship',
+  work_mode: 'On-site',
+  industry: 'Software & IT',
   experience_level: 'Fresher',
   salary_range: '',
   required_skills: '',
   qualifications: '',
+  responsibilities: '',
+  benefits: '',
   description: '',
+  total_openings: 1,
+  positions_filled: 0,
   status: 'Active',
 };
 
@@ -39,6 +45,8 @@ export default function EmployerDashboardPage({ user, onLogout }) {
   const [jobForm, setJobForm] = useState(EMPTY_JOB_FORM);
   const [editingJobId, setEditingJobId] = useState(null);
   const [submittingJob, setSubmittingJob] = useState(false);
+  const [vacancyDrafts, setVacancyDrafts] = useState({});
+  const [savingVacancyId, setSavingVacancyId] = useState(null);
 
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -137,15 +145,45 @@ export default function EmployerDashboardPage({ user, onLogout }) {
       title: job.title || '',
       location: job.location || '',
       job_type: job.job_type || 'Internship',
+      work_mode: job.work_mode || 'On-site',
+      industry: job.industry || 'Software & IT',
       experience_level: job.experience_level || 'Fresher',
       salary_range: job.salary_range || '',
       required_skills: job.required_skills_raw || (job.required_skills || []).join(', '),
       qualifications: job.qualifications || '',
+      responsibilities: job.responsibilities || '',
+      benefits: job.benefits || '',
       description: job.description || '',
+      total_openings: job.total_openings ?? 1,
+      positions_filled: job.positions_filled ?? 0,
       status: job.status || 'Active',
     });
     setFeedback('');
     setError('');
+  };
+
+  const handleConfirmVacancies = async (job) => {
+    const draftVal = vacancyDrafts[job.id] ?? job.positions_filled ?? 0;
+    const filledNum = Number(draftVal);
+    if (Number.isNaN(filledNum) || filledNum < 0 || filledNum > (job.total_openings ?? 1)) {
+      setError(`Filled positions must be between 0 and ${job.total_openings ?? 1}.`);
+      return;
+    }
+    setError('');
+    setFeedback('');
+    setSavingVacancyId(job.id);
+    try {
+      const res = await apiRequest(`/employer/jobs/${job.id}/vacancies`, {
+        method: 'PATCH',
+        body: JSON.stringify({ positions_filled: filledNum }),
+      });
+      setFeedback(res.message);
+      await loadDashboard(selectedJob?.id);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingVacancyId(null);
+    }
   };
 
   const cancelEdit = () => {
@@ -264,51 +302,91 @@ export default function EmployerDashboardPage({ user, onLogout }) {
               <ul className="list-divided">
                 {filteredJobs.map((job) => {
                   const isSelected = selectedJob?.id === job.id;
+                  const draftFilled = vacancyDrafts[job.id] ?? job.positions_filled ?? 0;
                   return (
-                    <li key={job.id} className="flex-between flex-wrap" style={{ gap: '10px' }}>
-                      <div>
-                        <p className="title-md">
-                          {job.title}{' '}
-                          {isSelected && (
-                            <span className="badge badge-sm badge-match" style={{ marginLeft: '6px' }}>
-                              Viewing
-                            </span>
-                          )}
-                        </p>
-                        <p className="body-sm text-muted">
-                          {job.location} · {job.salary_range} · {job.applicant_count} applicant
-                          {job.applicant_count === 1 ? '' : 's'}
-                        </p>
+                    <li key={job.id} className="flex-col gap-sm">
+                      <div className="flex-between flex-wrap" style={{ gap: '10px' }}>
+                        <div>
+                          <p className="title-md">
+                            {job.title}{' '}
+                            {isSelected && (
+                              <span className="badge badge-sm badge-match" style={{ marginLeft: '6px' }}>
+                                Viewing
+                              </span>
+                            )}
+                          </p>
+                          <p className="body-sm text-muted">
+                            {job.location} ({job.work_mode || 'On-site'}) · {job.salary_range} ·{' '}
+                            {job.applicant_count} applicant{job.applicant_count === 1 ? '' : 's'}
+                          </p>
+                          <p className="label-sm text-muted tabular-nums mt-xs">
+                            Openings: {job.total_openings ?? 1} total · {job.positions_filled ?? 0} filled ·{' '}
+                            <span className="text-teal">{job.remaining_openings ?? 1} remaining</span>
+                          </p>
+                        </div>
+
+                        <div className="flex-row flex-wrap gap-sm">
+                          <span
+                            className={`badge badge-sm ${
+                              job.status === 'Active'
+                                ? 'badge-success'
+                                : job.status === 'Closed'
+                                ? 'badge-error'
+                                : 'badge-muted'
+                            }`}
+                          >
+                            {job.status}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => handleSelectJob(job)}
+                          >
+                            View Applicants
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => startEditJob(job)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={() => handleDeleteJob(job)}
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
 
-                      <div className="flex-row flex-wrap gap-sm">
-                        <span
-                          className={`badge badge-sm ${
-                            job.status === 'Active' ? 'badge-success' : 'badge-muted'
-                          }`}
-                        >
-                          {job.status}
+                      <div className="flex-row flex-wrap gap-sm" style={{ alignItems: 'center' }}>
+                        <label htmlFor={`filled-${job.id}`} className="label-sm text-muted">
+                          Confirm filled positions:
+                        </label>
+                        <input
+                          id={`filled-${job.id}`}
+                          type="number"
+                          min={0}
+                          max={job.total_openings ?? 1}
+                          className="input tabular-nums"
+                          style={{ width: '74px', padding: '4px 8px', fontSize: '12px' }}
+                          value={draftFilled}
+                          onChange={(e) =>
+                            setVacancyDrafts({ ...vacancyDrafts, [job.id]: e.target.value })
+                          }
+                        />
+                        <span className="label-sm text-muted tabular-nums">
+                          / {job.total_openings ?? 1}
                         </span>
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
-                          onClick={() => handleSelectJob(job)}
+                          disabled={savingVacancyId === job.id}
+                          onClick={() => handleConfirmVacancies(job)}
                         >
-                          View Applicants
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => startEditJob(job)}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
-                          onClick={() => handleDeleteJob(job)}
-                        >
-                          Delete
+                          {savingVacancyId === job.id ? 'Saving...' : 'Confirm'}
                         </button>
                       </div>
                     </li>
@@ -459,6 +537,33 @@ export default function EmployerDashboardPage({ user, onLogout }) {
               </div>
 
               <div>
+                <label htmlFor="emp-work-mode" className="field-label">Work Mode</label>
+                <select
+                  id="emp-work-mode"
+                  className="select"
+                  value={jobForm.work_mode}
+                  onChange={(e) => setJobForm({ ...jobForm, work_mode: e.target.value })}
+                >
+                  <option value="On-site">On-site</option>
+                  <option value="Hybrid">Hybrid</option>
+                  <option value="Remote">Remote</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="emp-openings" className="field-label">Total Openings *</label>
+                <input
+                  id="emp-openings"
+                  type="number"
+                  min={1}
+                  className="input tabular-nums"
+                  value={jobForm.total_openings}
+                  onChange={(e) => setJobForm({ ...jobForm, total_openings: Number(e.target.value) || 1 })}
+                  required
+                />
+              </div>
+
+              <div>
                 <label htmlFor="emp-exp" className="field-label">Experience Level</label>
                 <select
                   id="emp-exp"
@@ -484,6 +589,18 @@ export default function EmployerDashboardPage({ user, onLogout }) {
                   <option value="Closed">Closed</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="emp-industry" className="field-label">Industry</label>
+              <input
+                id="emp-industry"
+                type="text"
+                className="input"
+                placeholder="e.g. Software & IT"
+                value={jobForm.industry}
+                onChange={(e) => setJobForm({ ...jobForm, industry: e.target.value })}
+              />
             </div>
 
             <div>
@@ -530,9 +647,33 @@ export default function EmployerDashboardPage({ user, onLogout }) {
                 id="emp-desc"
                 rows={3}
                 className="textarea"
-                placeholder="Brief summary of responsibilities and qualifications..."
+                placeholder="Brief summary of the role..."
                 value={jobForm.description}
                 onChange={(e) => setJobForm({ ...jobForm, description: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="emp-resp" className="field-label">Responsibilities</label>
+              <textarea
+                id="emp-resp"
+                rows={2}
+                className="textarea"
+                placeholder="Key day-to-day responsibilities..."
+                value={jobForm.responsibilities}
+                onChange={(e) => setJobForm({ ...jobForm, responsibilities: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="emp-ben" className="field-label">Benefits</label>
+              <input
+                id="emp-ben"
+                type="text"
+                className="input"
+                placeholder="e.g. Flexible hours, Mentorship, PPO opportunity"
+                value={jobForm.benefits}
+                onChange={(e) => setJobForm({ ...jobForm, benefits: e.target.value })}
               />
             </div>
 

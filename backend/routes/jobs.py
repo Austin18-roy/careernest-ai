@@ -1,3 +1,4 @@
+import re
 from flask import Blueprint, request, jsonify, g
 from database import db
 from models import Job, Application, SavedJob
@@ -6,6 +7,59 @@ from routes.profile import compute_profile_completion
 from recommendation import calculate_job_matches
 
 jobs_bp = Blueprint("jobs", __name__, url_prefix="/api")
+
+
+def _keyword_relevance_score(job, keyword: str) -> float:
+    """Compute a simple weighted multi-word relevance score across job fields."""
+    if not keyword:
+        return 0.0
+    q = keyword.strip().lower()
+    tokens = [t for t in re.split(r"[\s,]+", q) if t]
+    if not tokens:
+        return 0.0
+
+    title = (job.title or "").lower()
+    company = (job.company or "").lower()
+    skills = (job.required_skills or "").lower()
+    industry = (job.industry or "").lower()
+    location = (job.location or "").lower()
+    body = f"{job.description or ''} {job.qualifications or ''} {job.responsibilities or ''}".lower()
+    full_text = f"{title} {company} {skills} {industry} {location} {body}"
+
+    matched_tokens = 0
+    score = 0.0
+    for tok in tokens:
+        tok_hit = False
+        if tok in title:
+            score += 4.0
+            tok_hit = True
+        if tok in skills:
+            score += 3.0
+            tok_hit = True
+        if tok in company:
+            score += 2.0
+            tok_hit = True
+        if tok in industry or tok in location:
+            score += 1.5
+            tok_hit = True
+        if tok in body:
+            score += 1.0
+            tok_hit = True
+        if tok_hit:
+            matched_tokens += 1
+
+    if matched_tokens == 0:
+        return 0.0
+
+    # Bonus for matching exact phrase or all query tokens
+    if q in title:
+        score += 6.0
+    elif q in full_text:
+        score += 3.0
+    if matched_tokens == len(tokens) and len(tokens) > 1:
+        score += 4.0
+
+    return score
 
 
 def _serialize_job_with_match(job, match_info, saved_ids, applied_map):
@@ -26,8 +80,10 @@ def list_jobs():
     keyword = (request.args.get("keyword") or "").strip().lower()
     location = (request.args.get("location") or "").strip().lower()
     job_type = (request.args.get("job_type") or "").strip().lower()
+    work_mode = (request.args.get("work_mode") or "").strip().lower()
     experience = (request.args.get("experience") or "").strip().lower()
     salary = (request.args.get("salary") or "").strip().lower()
+    sort_by = (request.args.get("sort") or "relevance").strip().lower()
 
     all_jobs = Job.query.filter(Job.status != "Closed").order_by(Job.created_at.desc()).all()
 
@@ -46,27 +102,40 @@ def list_jobs():
 
     filtered = []
     for job in all_jobs:
+        kw_score = 0.0
         if keyword:
-            haystack = f"{job.title} {job.company} {job.required_skills} {job.description} {job.location}".lower()
-            if keyword not in haystack:
+            kw_score = _keyword_relevance_score(job, keyword)
+            if kw_score <= 0:
                 continue
-        if location and location not in job.location.lower():
+        if location and location not in (job.location or "").lower():
             continue
-        if job_type and job_type != job.job_type.lower():
+        if job_type and job_type != (job.job_type or "").lower():
             continue
-        if experience and experience not in job.experience_level.lower():
+        if work_mode and work_mode != (job.work_mode or "On-site").lower():
+            continue
+        if experience and experience not in (job.experience_level or "").lower():
             continue
         if salary:
-            sal_lower = job.salary_range.lower()
+            sal_lower = (job.salary_range or "").lower()
             if salary == "stipend" and "month" not in sal_lower and "mo" not in sal_lower:
                 continue
             if salary == "lpa" and "lpa" not in sal_lower:
                 continue
 
-        filtered.append(_serialize_job_with_match(job, matches.get(job.id, {}), saved_ids, applied_map))
+        item = _serialize_job_with_match(job, matches.get(job.id, {}), saved_ids, applied_map)
+        item["_kw_score"] = kw_score
+        filtered.append(item)
 
-    # Sort by highest match score first
-    filtered.sort(key=lambda j: j["match_score"], reverse=True)
+    if sort_by == "newest":
+        filtered.sort(key=lambda j: j.get("created_at") or "", reverse=True)
+    elif sort_by == "salary":
+        filtered.sort(key=lambda j: (j.get("salary_max") or 0, j["match_score"]), reverse=True)
+    else:
+        # Relevance: prioritize keyword relevance when searching, then profile match score
+        filtered.sort(key=lambda j: (j["_kw_score"], j["match_score"]), reverse=True)
+
+    for item in filtered:
+        item.pop("_kw_score", None)
 
     return jsonify({
         "jobs": filtered,
@@ -76,10 +145,42 @@ def list_jobs():
     }), 200
 
 
+@jobs_bp.route("/jobs/<int:job_id>", methods=["GET"])
+@login_required(role="job_seeker")
+def get_job_details(job_id):
+    user = g.current_user
+    job = db.session.get(Job, job_id)
+    if not job:
+        return jsonify({"error": "Job not found."}), 404
+
+    matches = calculate_job_matches(
+        user=user,
+        profile=user.profile,
+        skills=user.skills,
+        education_list=user.education,
+        experience_list=user.experience,
+        jobs=[job],
+    )
+    saved_ids = {s.job_id for s in user.saved_jobs}
+    applied_map = {a.job_id: a.status for a in user.applications}
+
+    job_dict = _serialize_job_with_match(job, matches.get(job.id, {}), saved_ids, applied_map)
+    if job.employer and (job.employer.company_name or job.employer.headline):
+        job_dict["company_info"] = {
+            "name": job.employer.company_name or job.company,
+            "contact_headline": job.employer.headline or "",
+            "industry": job.industry or "",
+            "location": job.location or "",
+        }
+
+    return jsonify({"job": job_dict}), 200
+
+
 @jobs_bp.route("/jobs/dashboard", methods=["GET"])
 @login_required(role="job_seeker")
 def dashboard_summary():
     user = g.current_user
+    keyword = (request.args.get("keyword") or "").strip().lower()
     all_jobs = Job.query.filter(Job.status != "Closed").order_by(Job.created_at.desc()).all()
     matches = calculate_job_matches(
         user=user,
@@ -93,13 +194,22 @@ def dashboard_summary():
     saved_ids = {s.job_id for s in user.saved_jobs}
     applied_map = {a.job_id: a.status for a in user.applications}
 
-    ranked_jobs = [
-        _serialize_job_with_match(job, matches.get(job.id, {}), saved_ids, applied_map)
-        for job in all_jobs
-    ]
-    ranked_jobs.sort(key=lambda j: j["match_score"], reverse=True)
+    ranked_jobs = []
+    for job in all_jobs:
+        kw_score = 0.0
+        if keyword:
+            kw_score = _keyword_relevance_score(job, keyword)
+            if kw_score <= 0:
+                continue
+        item = _serialize_job_with_match(job, matches.get(job.id, {}), saved_ids, applied_map)
+        item["_kw_score"] = kw_score
+        ranked_jobs.append(item)
 
-    top_jobs = ranked_jobs[:3]
+    ranked_jobs.sort(key=lambda j: (j["_kw_score"], j["match_score"]), reverse=True)
+    for item in ranked_jobs:
+        item.pop("_kw_score", None)
+
+    top_jobs = ranked_jobs[:5] if keyword else ranked_jobs[:3]
 
     # Collect missing skills from top 5 recommended jobs
     missing_pool = []
@@ -231,8 +341,8 @@ def apply_for_job(job_id):
     job = db.session.get(Job, job_id)
     if not job:
         return jsonify({"error": "Job not found."}), 404
-    if job.status == "Closed":
-        return jsonify({"error": "This job posting is closed."}), 400
+    if job.status == "Closed" or job.remaining_openings <= 0:
+        return jsonify({"error": "This job posting is closed or all vacancies have been filled."}), 400
 
     existing = Application.query.filter_by(user_id=user.id, job_id=job_id).first()
     if existing:

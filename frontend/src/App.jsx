@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import OverviewDashboard from './pages/OverviewDashboard';
 import FindJobsPage from './pages/FindJobsPage';
+import JobDetailsPage from './pages/JobDetailsPage';
 import MyProfilePage from './pages/MyProfilePage';
 import ApplicationsPage from './pages/ApplicationsPage';
 import SavedJobsPage from './pages/SavedJobsPage';
@@ -102,6 +103,14 @@ export default function App() {
           element={
             <ProtectedRoute user={user} requiredRole="job_seeker">
               <FindJobsPage user={user} onLogout={handleLogout} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/jobs/:id"
+          element={
+            <ProtectedRoute user={user} requiredRole="job_seeker">
+              <JobDetailsPage user={user} onLogout={handleLogout} />
             </ProtectedRoute>
           }
         />
