@@ -49,24 +49,24 @@ textarea {
 
 /* Typography helpers */
 .headline-lg {
-  font-size: 24px;
-  line-height: 32px;
-  letter-spacing: -0.4px;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.3px;
   font-weight: 600;
   margin: 0;
 }
 
 .headline-md {
-  font-size: 18px;
-  line-height: 26px;
-  letter-spacing: -0.2px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.15px;
   font-weight: 600;
   margin: 0;
 }
 
 .headline-sm {
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 14px;
+  line-height: 20px;
   letter-spacing: -0.1px;
   font-weight: 600;
   margin: 0;
@@ -81,7 +81,7 @@ textarea {
 
 .body-md {
   font-size: 14px;
-  line-height: 22px;
+  line-height: 21px;
   font-weight: 400;
   margin: 0;
 }
@@ -108,9 +108,9 @@ textarea {
 }
 
 .metric-lg {
-  font-size: 26px;
-  line-height: 32px;
-  letter-spacing: -0.5px;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.3px;
   font-weight: 600;
   margin: 0;
 }
@@ -413,24 +413,24 @@ textarea {
 .page-content {
   flex: 1;
   padding: var(--space-lg);
-  max-width: 1440px;
+  max-width: 1280px;
   width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: 20px;
 }
 
 /* Cards & Surfaces */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-outline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 18px 20px;
 }
 
 .card-lg {
-  padding: var(--space-lg);
+  padding: 20px 24px;
 }
 
 .card-hover:hover {
@@ -454,6 +454,41 @@ textarea {
   padding: 14px;
 }
 
+/* Compact 3-cell summary strip (avoids excessive dashboard cards) */
+.summary-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.summary-cell {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--color-outline);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summary-cell:last-child {
+  border-bottom: none;
+}
+
+@media (min-width: 640px) {
+  .summary-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .summary-cell {
+    border-bottom: none;
+    border-right: 1px solid var(--color-outline);
+  }
+  .summary-cell:last-child {
+    border-right: none;
+  }
+}
+
 /* Grids */
 .stats-grid {
   display: grid;
@@ -470,13 +505,13 @@ textarea {
 .two-col-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-lg);
+  gap: 20px;
   align-items: start;
 }
 
 @media (min-width: 1024px) {
   .two-col-grid {
-    grid-template-columns: 9fr 3fr;
+    grid-template-columns: 8.5fr 3.5fr;
   }
   .two-col-grid.employer-split {
     grid-template-columns: 7fr 5fr;
@@ -498,28 +533,29 @@ textarea {
   }
 }
 
-.filter-bar-grid {
+/* Search & Filter Layout (Find Jobs) */
+.search-primary-row {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-sm);
 }
 
 @media (min-width: 768px) {
-  .filter-bar-grid {
-    grid-template-columns: 5fr 7fr;
+  .search-primary-row {
+    grid-template-columns: 7fr 4fr;
     align-items: center;
   }
 }
 
-.filter-selects {
+.filter-selects-compact {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--space-sm);
 }
 
 @media (min-width: 640px) {
-  .filter-selects {
-    grid-template-columns: repeat(5, 1fr);
+  .filter-selects-compact {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
@@ -829,20 +865,20 @@ textarea {
 .alert-success {
   background: var(--color-success-tint);
   color: var(--color-on-success-tint);
-  border-color: #C9E3D8;
+  border-color: #C7D8CD;
 }
 
 .alert-error {
   background: var(--color-error-tint);
   color: var(--color-error);
-  border-color: #F2CBCB;
+  border-color: #E5CACA;
 }
 
 /* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(41, 38, 58, 0.42);
+  background: rgba(37, 43, 50, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;

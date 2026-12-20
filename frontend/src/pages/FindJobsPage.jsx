@@ -116,13 +116,13 @@ export default function FindJobsPage({ user, onLogout }) {
       </div>
 
       <section className="card flex-col gap-md" aria-label="Search and Filters">
-        <div className="filter-bar-grid">
+        <div className="search-primary-row">
           <div style={{ position: 'relative' }}>
             <span
               className="material-symbols-outlined"
               style={{
                 position: 'absolute',
-                left: '10px',
+                left: '11px',
                 top: '50%',
                 transform: 'translateY(-50%)',
                 fontSize: '18px',
@@ -135,74 +135,75 @@ export default function FindJobsPage({ user, onLogout }) {
             <input
               type="search"
               className="input"
-              style={{ paddingLeft: '34px' }}
-              placeholder="Job title, company, or skill (e.g. Python, React)"
+              style={{ paddingLeft: '36px', paddingTop: '10px', paddingBottom: '10px', fontSize: '14px' }}
+              placeholder="Job title, skills, or company (e.g. Web Developer, Python, React)"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               aria-label="Search by title, company, or skill"
             />
           </div>
 
-          <div className="filter-selects">
-            <select
-              className="select"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              aria-label="Filter by location"
-            >
-              <option value="">All Locations</option>
-              <option value="Chennai">Chennai</option>
-              <option value="Bengaluru">Bengaluru</option>
-              <option value="Hyderabad">Hyderabad</option>
-              <option value="Coimbatore">Coimbatore</option>
-              <option value="Remote">Remote</option>
-            </select>
+          <select
+            className="select"
+            style={{ paddingTop: '10px', paddingBottom: '10px', fontSize: '14px' }}
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            aria-label="Filter by location"
+          >
+            <option value="">All Locations (Chennai, Bengaluru, Hyderabad...)</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Coimbatore">Coimbatore</option>
+            <option value="Remote">Remote</option>
+          </select>
+        </div>
 
-            <select
-              className="select"
-              value={jobType}
-              onChange={(e) => setJobType(e.target.value)}
-              aria-label="Filter by employment type"
-            >
-              <option value="">All Types</option>
-              <option value="Internship">Internship</option>
-              <option value="Full-time">Full-time</option>
-            </select>
+        <div className="filter-selects-compact">
+          <select
+            className="select"
+            value={jobType}
+            onChange={(e) => setJobType(e.target.value)}
+            aria-label="Filter by employment type"
+          >
+            <option value="">All Job Types</option>
+            <option value="Internship">Internship</option>
+            <option value="Full-time">Full-time</option>
+          </select>
 
-            <select
-              className="select"
-              value={workMode}
-              onChange={(e) => setWorkMode(e.target.value)}
-              aria-label="Filter by work mode"
-            >
-              <option value="">Work Mode</option>
-              <option value="On-site">On-site</option>
-              <option value="Hybrid">Hybrid</option>
-              <option value="Remote">Remote</option>
-            </select>
+          <select
+            className="select"
+            value={workMode}
+            onChange={(e) => setWorkMode(e.target.value)}
+            aria-label="Filter by work mode"
+          >
+            <option value="">All Work Modes</option>
+            <option value="On-site">On-site</option>
+            <option value="Hybrid">Hybrid</option>
+            <option value="Remote">Remote</option>
+          </select>
 
-            <select
-              className="select"
-              value={experience}
-              onChange={(e) => setExperience(e.target.value)}
-              aria-label="Filter by experience"
-            >
-              <option value="">Experience</option>
-              <option value="Fresher">Fresher</option>
-              <option value="0-1 yrs">0–1 Years</option>
-            </select>
+          <select
+            className="select"
+            value={experience}
+            onChange={(e) => setExperience(e.target.value)}
+            aria-label="Filter by experience"
+          >
+            <option value="">All Experience</option>
+            <option value="Fresher">Fresher</option>
+            <option value="0-1 yrs">0–1 Years</option>
+          </select>
 
-            <select
-              className="select"
-              value={salary}
-              onChange={(e) => setSalary(e.target.value)}
-              aria-label="Filter by salary"
-            >
-              <option value="">Salary Range</option>
-              <option value="stipend">Stipend (/month)</option>
-              <option value="lpa">Annual (LPA)</option>
-            </select>
-          </div>
+          <select
+            className="select"
+            value={salary}
+            onChange={(e) => setSalary(e.target.value)}
+            aria-label="Filter by salary"
+          >
+            <option value="">All Salaries</option>
+            <option value="stipend">Stipend (/month)</option>
+            <option value="lpa">Annual (LPA)</option>
+          </select>
         </div>
 
         <div

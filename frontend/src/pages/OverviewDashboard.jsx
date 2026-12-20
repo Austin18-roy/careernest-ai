@@ -138,42 +138,33 @@ export default function OverviewDashboard({ user, onLogout }) {
             </div>
           </section>
 
-          {/* Three Compact Statistics */}
-          <section className="stats-grid" aria-label="Key Statistics">
-            <article className="card flex-col" style={{ justifyContent: 'space-between' }}>
-              <div className="flex-between mb-sm">
-                <span className="body-sm text-muted">Available Jobs</span>
-                <span className="material-symbols-outlined text-teal">auto_awesome</span>
-              </div>
+          {/* Compact 3-Column Summary Strip */}
+          <section className="summary-strip" aria-label="Key Statistics">
+            <div className="summary-cell">
+              <span className="body-sm text-muted">Available Jobs</span>
               <div className="flex-between" style={{ alignItems: 'baseline' }}>
                 <p className="metric-lg tabular-nums">{stats.recommended_count || 0}</p>
-                <span className="label-sm text-teal">Ranked by TF-IDF</span>
+                <Link to="/find-jobs" className="link-action">Browse jobs</Link>
               </div>
-            </article>
+            </div>
 
-            <article className="card flex-col" style={{ justifyContent: 'space-between' }}>
-              <div className="flex-between mb-sm">
-                <span className="body-sm text-muted">Applications</span>
-                <span className="material-symbols-outlined text-muted">send</span>
-              </div>
+            <div className="summary-cell">
+              <span className="body-sm text-muted">Applications</span>
               <div className="flex-between" style={{ alignItems: 'baseline' }}>
                 <p className="metric-lg tabular-nums">{stats.applications_count || 0}</p>
                 <span className="label-sm text-muted tabular-nums">
                   {stats.in_review_count || 0} active
                 </span>
               </div>
-            </article>
+            </div>
 
-            <article className="card flex-col" style={{ justifyContent: 'space-between' }}>
-              <div className="flex-between mb-sm">
-                <span className="body-sm text-muted">Saved Jobs</span>
-                <span className="material-symbols-outlined text-muted">bookmark_border</span>
-              </div>
+            <div className="summary-cell">
+              <span className="body-sm text-muted">Saved Jobs</span>
               <div className="flex-between" style={{ alignItems: 'baseline' }}>
                 <p className="metric-lg tabular-nums">{stats.saved_count || 0}</p>
                 <Link to="/saved-jobs" className="link-action">View saved</Link>
               </div>
-            </article>
+            </div>
           </section>
 
           {/* Two-Column Body */}

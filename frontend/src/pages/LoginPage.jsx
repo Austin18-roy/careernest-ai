@@ -41,12 +41,12 @@ export default function LoginPage({ onAuthSuccess }) {
         <div className="card card-lg">
           <div className="flex-row gap-sm mb-md">
             <svg width="32" height="32" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect width="28" height="28" rx="6" fill="#7565A5" />
+              <rect width="28" height="28" rx="5" fill="#526A83" />
               <path
                 d="M8 15.5C8 11.9101 10.9101 9 14.5 9H19.5V12H14.5C12.567 12 11 13.567 11 15.5C11 17.433 12.567 19 14.5 19H19.5V22H14.5C10.9101 22 8 19.0899 8 15.5Z"
                 fill="#FFFFFF"
               />
-              <circle cx="18.5" cy="15.5" r="2.5" fill="#F0EDF7" />
+              <circle cx="18.5" cy="15.5" r="2.5" fill="#EDF1F4" />
             </svg>
             <div>
               <h1 className="headline-md">CareerNest</h1>

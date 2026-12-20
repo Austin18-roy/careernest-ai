@@ -1,30 +1,31 @@
 :root {
-  /* Soft Lavender & White Colour System */
-  --color-primary: #7565A5;
+  /* Modern Slate & Ivory Colour System */
+  --color-primary: #526A83;
   --color-on-primary: #FFFFFF;
-  --color-primary-hover: #625391;
-  --color-muted-teal: #7565A5;
+  --color-primary-hover: #40566D;
+  --color-muted-teal: #526A83;
   --color-on-muted-teal: #FFFFFF;
-  --color-teal-text: #594A87;
-  --color-teal-tint: #F0EDF7;
-  --color-on-teal-tint: #4C3E78;
+  --color-teal-text: #40566D;
+  --color-teal-tint: #EDF1F4;
+  --color-on-teal-tint: #252B32;
 
   --color-surface: #FFFFFF;
-  --color-on-surface: #29263A;
-  --color-surface-subtle: #F8F7FC;
-  --color-surface-muted: #F0EDF7;
-  --color-on-surface-muted: #777386;
+  --color-on-surface: #252B32;
+  --color-surface-subtle: #F7F7F5;
+  --color-surface-muted: #EDF1F4;
+  --color-on-surface-muted: #74777A;
 
-  --color-outline: #E7E3EF;
-  --color-outline-strong: #D3CCE2;
+  --color-outline: #E3E3DF;
+  --color-outline-strong: #CECEC8;
 
-  --color-success: #43866B;
-  --color-success-tint: #EDF6F2;
-  --color-on-success-tint: #2E614D;
-  --color-warning-tint: #FDF6E9;
-  --color-on-warning-tint: #875810;
-  --color-error: #B83B3B;
-  --color-error-tint: #FCEFEF;
+  --color-success: #547A62;
+  --color-success-tint: #EEF3F0;
+  --color-on-success-tint: #3D5B48;
+  --color-warning: #A67D42;
+  --color-warning-tint: #F7F2E9;
+  --color-on-warning-tint: #7E5D2D;
+  --color-error: #B85C5C;
+  --color-error-tint: #F8EEEE;
 
   /* Spacing */
   --space-xs: 4px;
@@ -33,10 +34,10 @@
   --space-lg: 24px;
   --space-xl: 32px;
 
-  /* Radii (modest 6-10px) */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
+  /* Modest rectangular radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
   --radius-full: 9999px;
 
   /* Typography */

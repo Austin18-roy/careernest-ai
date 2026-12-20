@@ -243,44 +243,35 @@ export default function EmployerDashboardPage({ user, onLogout }) {
       {error && <div className="alert alert-error">{error}</div>}
       {feedback && <div className="alert alert-success">{feedback}</div>}
 
-      {/* Three Compact Employer Stats */}
-      <section className="stats-grid" aria-label="Employer Statistics">
-        <article className="card flex-col" style={{ justifyContent: 'space-between' }}>
-          <div className="flex-between mb-sm">
-            <span className="body-sm text-muted">Active Job Posts</span>
-            <span className="material-symbols-outlined text-teal">work_outline</span>
-          </div>
+      {/* Compact 3-Column Employer Summary Strip */}
+      <section className="summary-strip" aria-label="Employer Statistics">
+        <div className="summary-cell">
+          <span className="body-sm text-muted">Active Job Posts</span>
           <div className="flex-between" style={{ alignItems: 'baseline' }}>
             <p className="metric-lg tabular-nums">{stats.active_jobs || 0}</p>
             <span className="label-sm text-muted tabular-nums">
               {stats.closing_soon || 0} closing soon
             </span>
           </div>
-        </article>
+        </div>
 
-        <article className="card flex-col" style={{ justifyContent: 'space-between' }}>
-          <div className="flex-between mb-sm">
-            <span className="body-sm text-muted">Total Applicants</span>
-            <span className="material-symbols-outlined text-teal">group</span>
-          </div>
+        <div className="summary-cell">
+          <span className="body-sm text-muted">Total Applicants</span>
           <div className="flex-between" style={{ alignItems: 'baseline' }}>
             <p className="metric-lg tabular-nums">{stats.total_applicants || 0}</p>
             <span className="label-sm text-teal tabular-nums">
               {stats.high_match_applicants || 0} above 80% match
             </span>
           </div>
-        </article>
+        </div>
 
-        <article className="card flex-col" style={{ justifyContent: 'space-between' }}>
-          <div className="flex-between mb-sm">
-            <span className="body-sm text-muted">Shortlisted</span>
-            <span className="material-symbols-outlined text-muted">check_circle</span>
-          </div>
+        <div className="summary-cell">
+          <span className="body-sm text-muted">Shortlisted</span>
           <div className="flex-between" style={{ alignItems: 'baseline' }}>
             <p className="metric-lg tabular-nums">{stats.shortlisted || 0}</p>
             <span className="label-sm text-muted">Ready for interview</span>
           </div>
-        </article>
+        </div>
       </section>
 
       <div className="two-col-grid employer-split">
