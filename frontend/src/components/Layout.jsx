@@ -69,12 +69,12 @@ export default function Layout({
           <div className="sidebar-brand">
             <Link to={isEmployer ? '/employer' : '/dashboard'} className="brand-link">
               <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                <rect width="28" height="28" rx="6" fill="#17243A" />
+                <rect width="28" height="28" rx="6" fill="#7565A5" />
                 <path
                   d="M8 15.5C8 11.9101 10.9101 9 14.5 9H19.5V12H14.5C12.567 12 11 13.567 11 15.5C11 17.433 12.567 19 14.5 19H19.5V22H14.5C10.9101 22 8 19.0899 8 15.5Z"
                   fill="#FFFFFF"
                 />
-                <circle cx="18.5" cy="15.5" r="2.5" fill="#268C83" />
+                <circle cx="18.5" cy="15.5" r="2.5" fill="#F0EDF7" />
               </svg>
               <div className="brand-text">
                 <span className="headline-sm" style={{ lineHeight: 1 }}>CareerNest</span>

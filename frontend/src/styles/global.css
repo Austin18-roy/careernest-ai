@@ -663,7 +663,8 @@ textarea {
   gap: 6px;
   padding: 4px 10px;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-muted);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-outline);
   color: var(--color-on-surface);
   font-size: 12px;
   font-weight: 500;
@@ -671,6 +672,7 @@ textarea {
 
 .skill-chip-match {
   background: var(--color-teal-tint);
+  border-color: transparent;
   color: var(--color-on-teal-tint);
 }
 
@@ -827,20 +829,20 @@ textarea {
 .alert-success {
   background: var(--color-success-tint);
   color: var(--color-on-success-tint);
-  border-color: #bfe6d3;
+  border-color: #C9E3D8;
 }
 
 .alert-error {
   background: var(--color-error-tint);
   color: var(--color-error);
-  border-color: #f4c2c2;
+  border-color: #F2CBCB;
 }
 
 /* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(23, 36, 58, 0.45);
+  background: rgba(41, 38, 58, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
