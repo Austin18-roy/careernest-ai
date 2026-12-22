@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { apiRequest } from '../services/api';
+import { apiRequest, getToken, setToken } from '../services/api';
 import Layout from '../components/Layout';
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
 function getInitials(name) {
   if (!name) return 'CN';
@@ -215,8 +217,17 @@ export default function MyProfilePage({ user, onUserUpdate, onLogout }) {
     setError('');
     setFeedback('');
 
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      setError('Please upload a PDF (.pdf) file.');
+    const hasPdfExt = file.name.toLowerCase().endsWith('.pdf');
+    const hasValidMime = !file.type || file.type === 'application/pdf';
+    if (!hasPdfExt || !hasValidMime) {
+      setError('Please upload a valid PDF (.pdf) file.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_RESUME_BYTES) {
+      setError('File is too large. Maximum allowed size is 5 MB.');
+      e.target.value = '';
       return;
     }
 
@@ -243,6 +254,36 @@ export default function MyProfilePage({ user, onUserUpdate, onLogout }) {
     } finally {
       setUploading(false);
       e.target.value = '';
+    }
+  };
+
+  const handleDownloadResume = async () => {
+    setError('');
+    try {
+      const base = import.meta.env.VITE_API_URL || '/api';
+      const token = getToken();
+      const res = await fetch(`${base}/profile/resume/download`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          setToken(null);
+          window.dispatchEvent(new Event('careernest:unauthorized'));
+        }
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Download failed (${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = profileMeta.resume_filename || 'resume.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err.message);
     }
   };
 
@@ -639,8 +680,8 @@ export default function MyProfilePage({ user, onUserUpdate, onLogout }) {
                 </div>
 
                 {profileMeta.resume_filename && (
-                  <div className="subtle-box flex-between mb-md">
-                    <div className="flex-row gap-sm" style={{ minWidth: 0 }}>
+                  <div className="subtle-box flex-between flex-wrap mb-md" style={{ gap: '8px' }}>
+                    <div className="flex-row gap-sm" style={{ minWidth: 0, flex: '1 1 160px' }}>
                       <span className="material-symbols-outlined text-teal" aria-hidden="true">
                         picture_as_pdf
                       </span>
@@ -653,7 +694,16 @@ export default function MyProfilePage({ user, onUserUpdate, onLogout }) {
                         </p>
                       </div>
                     </div>
-                    <span className="badge badge-sm badge-success">Parsed</span>
+                    <div className="flex-row gap-sm">
+                      <span className="badge badge-sm badge-success">Parsed</span>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={handleDownloadResume}
+                      >
+                        Download
+                      </button>
+                    </div>
                   </div>
                 )}
 

@@ -93,6 +93,7 @@ def calculate_job_matches(user, profile, skills, education_list, experience_list
                 "missing_skills": job_skills,
                 "tfidf_score": 0.0,
                 "skill_score": 0.0,
+                "match_explanation": "Add skills or upload a resume to calculate your job match score.",
             }
         return results
 
@@ -110,18 +111,29 @@ def calculate_job_matches(user, profile, skills, education_list, experience_list
 
     for idx, job in enumerate(jobs):
         tfidf_sim = float(similarities[idx])
+        # Scale short-text TF-IDF cosine similarity gently into [0, 1] so it supplements skill matching
+        normalized_tfidf = min(1.0, tfidf_sim * 2.5)
         job_skills = job.skills_list()
         matching, missing = compute_skill_overlap(candidate_skill_names, job_skills)
 
         if job_skills:
             skill_ratio = len(matching) / len(job_skills)
+            # Explainable weighted score: 70% required skill overlap + 30% TF-IDF profile/resume similarity
+            raw_score = (0.70 * skill_ratio + 0.30 * normalized_tfidf) * 100
         else:
-            skill_ratio = tfidf_sim
+            skill_ratio = 0.0
+            raw_score = normalized_tfidf * 100
 
-        # Explainable weighted score: 50% TF-IDF cosine similarity + 50% required skill overlap
-        raw_score = (0.50 * tfidf_sim + 0.50 * skill_ratio) * 100
-        # Boost slightly when all required skills match so 100% skill match + good text reads ~85-96%
         match_score = max(0, min(99, round(raw_score)))
+
+        if not job_skills:
+            explanation = "Based on profile and resume text similarity (no specific skills listed)."
+        elif len(matching) == len(job_skills):
+            explanation = f"Matches all {len(job_skills)} required skills ({', '.join(matching)}) plus profile similarity."
+        elif matching:
+            explanation = f"Matches {len(matching)} of {len(job_skills)} required skills ({', '.join(matching)}); missing {', '.join(missing)}."
+        else:
+            explanation = f"No required skills matched yet; score reflects profile text similarity."
 
         results[job.id] = {
             "match_score": match_score,
@@ -129,6 +141,7 @@ def calculate_job_matches(user, profile, skills, education_list, experience_list
             "missing_skills": missing,
             "tfidf_score": round(tfidf_sim * 100, 1),
             "skill_score": round(skill_ratio * 100, 1),
+            "match_explanation": explanation,
         }
 
     return results

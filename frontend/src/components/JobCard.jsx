@@ -62,10 +62,16 @@ export default function JobCard({
         <p className="title-md tabular-nums">{job.salary_range}</p>
       </div>
 
-      {showMissingSkills && job.missing_skills && job.missing_skills.length > 0 && (
-        <p className="label-sm text-muted mt-sm">
-          Missing skills: {job.missing_skills.join(', ')}
-        </p>
+      {job.match_explanation ? (
+        <p className="label-sm text-muted mt-sm">{job.match_explanation}</p>
+      ) : (
+        showMissingSkills &&
+        job.missing_skills &&
+        job.missing_skills.length > 0 && (
+          <p className="label-sm text-muted mt-sm">
+            Missing skills: {job.missing_skills.join(', ')}
+          </p>
+        )
       )}
 
       <footer className="job-card-footer">

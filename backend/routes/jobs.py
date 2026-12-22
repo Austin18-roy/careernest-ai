@@ -1,3 +1,4 @@
+import math
 import re
 from flask import Blueprint, request, jsonify, g
 from database import db
@@ -8,56 +9,157 @@ from recommendation import calculate_job_matches
 
 jobs_bp = Blueprint("jobs", __name__, url_prefix="/api")
 
+GENERIC_ROLE_WORDS = {
+    "developer", "developers", "engineer", "engineers", "engineering",
+    "intern", "internship", "trainee", "associate", "junior", "senior",
+    "job", "jobs", "role", "position", "programmer", "specialist",
+}
+
+# Controlled, maintainable synonym map for common student & marketplace queries
+TITLE_SYNONYMS = {
+    "web developer": ["frontend", "full stack", "web development", "react", "html", "css", "javascript"],
+    "frontend developer": ["frontend", "react", "html", "css", "javascript"],
+    "react developer": ["react", "react.js", "reactjs", "react native", "frontend"],
+    "python developer": ["python", "flask", "django", "fastapi"],
+    "backend developer": ["backend", "flask", "django", "rest apis", "postgresql", "sqlite", "node.js"],
+    "data analyst": ["data analyst", "data analytics", "business intelligence", "bi analyst", "reporting analyst", "pandas"],
+    "data scientist": ["data science", "machine learning", "scikit-learn", "statistical analysis", "data modelling", "pandas", "numpy"],
+    "ai engineer": ["artificial intelligence", "machine learning", "ml engineer", "deep learning", "nlp", "scikit-learn", "tensorflow", "pytorch"],
+    "machine learning engineer": ["machine learning", "ml", "deep learning", "scikit-learn", "tensorflow", "pytorch", "nlp"],
+    "ui ux designer": ["ui/ux", "ui", "ux", "figma", "user interface", "user experience", "product designer"],
+    "ui/ux designer": ["ui/ux", "ui", "ux", "figma", "user interface", "user experience", "product designer"],
+    "java developer": ["java", "spring boot", "java backend", "java programming"],
+    "software developer": ["software engineer", "full stack developer", "backend developer", "frontend engineering"],
+    "javascript developer": ["javascript", "react", "node.js", "typescript"],
+    "c++ developer": ["c++"],
+    "node.js developer": ["node.js", "express"],
+}
+
+
+def _contains_term(text: str, term: str) -> bool:
+    """Boundary-aware match so 'java' never matches 'javascript', 'ai' never matches 'maintain', and 'ui' never matches 'build'."""
+    if not text or not term:
+        return False
+    pattern = r"(?<![a-z0-9_+#.])" + re.escape(term.lower()) + r"(?![a-z0-9_+#.])"
+    return bool(re.search(pattern, text.lower()))
+
+
+def _tokenize_query(query: str) -> list[str]:
+    raw_tokens = [t.strip() for t in re.split(r"[\s,]+", query.lower()) if t.strip()]
+    tokens = []
+    for tok in raw_tokens:
+        if "/" in tok and tok not in ("ui/ux", "ai/ml"):
+            tokens.extend([p for p in tok.split("/") if p])
+        elif tok in ("ui/ux", "ai/ml"):
+            tokens.extend(tok.split("/"))
+        else:
+            tokens.append(tok)
+    # Deduplicate preserving order
+    seen = set()
+    unique = []
+    for t in tokens:
+        if t not in seen:
+            seen.add(t)
+            unique.append(t)
+    return unique
+
 
 def _keyword_relevance_score(job, keyword: str) -> float:
-    """Compute a simple weighted multi-word relevance score across job fields."""
+    """Hybrid boundary-aware relevance scoring with controlled synonyms and generic-word protection."""
     if not keyword:
         return 0.0
     q = keyword.strip().lower()
-    tokens = [t for t in re.split(r"[\s,]+", q) if t]
+    tokens = _tokenize_query(q)
     if not tokens:
         return 0.0
 
     title = (job.title or "").lower()
-    company = (job.company or "").lower()
     skills = (job.required_skills or "").lower()
+    desc_resp = f"{job.description or ''} {job.responsibilities or ''}".lower()
+    qual_exp = f"{job.qualifications or ''} {job.experience_level or ''}".lower()
+    comp_loc = f"{job.company or ''} {job.location or ''} {job.work_mode or ''}".lower()
     industry = (job.industry or "").lower()
-    location = (job.location or "").lower()
-    body = f"{job.description or ''} {job.qualifications or ''} {job.responsibilities or ''}".lower()
-    full_text = f"{title} {company} {skills} {industry} {location} {body}"
 
-    matched_tokens = 0
+    specific_tokens = [t for t in tokens if t not in GENERIC_ROLE_WORDS]
+    generic_tokens = [t for t in tokens if t in GENERIC_ROLE_WORDS]
+
     score = 0.0
-    for tok in tokens:
-        tok_hit = False
-        if tok in title:
+    specific_hits = 0
+
+    # 1. Exact job title match
+    if q == title:
+        score += 60.0
+    elif _contains_term(title, q):
+        score += 45.0
+
+    # 2. Specific token scoring across weighted fields
+    for tok in specific_tokens:
+        hit = False
+        if _contains_term(title, tok):
+            score += 20.0
+            hit = True
+        if _contains_term(skills, tok):
+            score += 15.0
+            hit = True
+        if _contains_term(desc_resp, tok):
+            score += 6.0
+            hit = True
+        if _contains_term(qual_exp, tok):
             score += 4.0
-            tok_hit = True
-        if tok in skills:
+            hit = True
+        if _contains_term(comp_loc, tok):
+            score += 5.0
+            hit = True
+        # Only match industry when it is not the generic default 'Software & IT'
+        if industry and industry != "software & it" and _contains_term(industry, tok):
             score += 3.0
-            tok_hit = True
-        if tok in company:
+            hit = True
+        if hit:
+            specific_hits += 1
+
+    # 3. Controlled synonyms (lower weight than direct matches)
+    synonyms = TITLE_SYNONYMS.get(q, [])
+    synonym_hits = 0
+    for syn in synonyms:
+        if _contains_term(title, syn):
+            score += 10.0
+            synonym_hits += 1
+        elif _contains_term(skills, syn):
+            score += 7.0
+            synonym_hits += 1
+        elif _contains_term(desc_resp, syn):
             score += 2.0
-            tok_hit = True
-        if tok in industry or tok in location:
-            score += 1.5
-            tok_hit = True
-        if tok in body:
-            score += 1.0
-            tok_hit = True
-        if tok_hit:
-            matched_tokens += 1
+            synonym_hits += 1
 
-    if matched_tokens == 0:
-        return 0.0
+    # Enforce meaningful match threshold:
+    # - If query has specific tokens, require either all/most specific tokens OR a controlled synonym hit
+    if specific_tokens:
+        if specific_hits == 0 and synonym_hits == 0:
+            return 0.0
+        # For multi-word specific queries (e.g. "data scientist", "machine learning engineer") without synonym hits,
+        # require all specific tokens (or >=2/3 when 3+ tokens) to avoid single-word noise.
+        if synonym_hits == 0 and len(specific_tokens) > 1:
+            required_hits = len(specific_tokens) if len(specific_tokens) == 2 else math.ceil(len(specific_tokens) * 0.67)
+            if specific_hits < required_hits:
+                return 0.0
+    else:
+        # Query consists solely of generic words (e.g. "intern" or "developer")
+        generic_hits = 0
+        for tok in generic_tokens:
+            if _contains_term(title, tok):
+                score += 10.0
+                generic_hits += 1
+            elif _contains_term(desc_resp, tok):
+                score += 3.0
+                generic_hits += 1
+        if generic_hits == 0:
+            return 0.0
 
-    # Bonus for matching exact phrase or all query tokens
-    if q in title:
-        score += 6.0
-    elif q in full_text:
-        score += 3.0
-    if matched_tokens == len(tokens) and len(tokens) > 1:
-        score += 4.0
+    # Small tie-breaker for generic words matching title when specific criteria already passed
+    if specific_tokens and score > 0:
+        for tok in generic_tokens:
+            if _contains_term(title, tok):
+                score += 1.5
 
     return score
 
@@ -67,6 +169,7 @@ def _serialize_job_with_match(job, match_info, saved_ids, applied_map):
     data["match_score"] = match_info.get("match_score", 0)
     data["matching_skills"] = match_info.get("matching_skills", [])
     data["missing_skills"] = match_info.get("missing_skills", [])
+    data["match_explanation"] = match_info.get("match_explanation", "")
     data["is_saved"] = job.id in saved_ids
     data["is_applied"] = job.id in applied_map
     data["application_status"] = applied_map.get(job.id)
@@ -137,8 +240,27 @@ def list_jobs():
     for item in filtered:
         item.pop("_kw_score", None)
 
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except (TypeError, ValueError):
+        page = 1
+    try:
+        per_page = max(1, min(50, int(request.args.get("per_page", 10))))
+    except (TypeError, ValueError):
+        per_page = 10
+
+    total = len(filtered)
+    total_pages = max(1, math.ceil(total / per_page)) if total > 0 else 1
+    page = min(page, total_pages)
+    start = (page - 1) * per_page
+    paginated_jobs = filtered[start : start + per_page]
+
     return jsonify({
-        "jobs": filtered,
+        "jobs": paginated_jobs,
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "total_pages": total_pages,
         "total_available": len(all_jobs),
         "saved_count": len(saved_ids),
         "applications_count": len(applied_map),

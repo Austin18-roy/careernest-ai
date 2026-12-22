@@ -186,7 +186,10 @@ export default function JobDetailsPage({ user, onLogout }) {
                 );
               })}
             </div>
-            {job.missing_skills && job.missing_skills.length > 0 && (
+            {job.match_explanation && (
+              <p className="body-sm text-muted mt-sm">{job.match_explanation}</p>
+            )}
+            {!job.match_explanation && job.missing_skills && job.missing_skills.length > 0 && (
               <p className="body-sm text-muted mt-sm">
                 Missing from your profile: {job.missing_skills.join(', ')}
               </p>

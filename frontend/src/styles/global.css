@@ -755,7 +755,8 @@ textarea {
 .textarea:focus {
   outline: none;
   background: var(--color-surface);
-  border-color: var(--color-muted-teal);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
 }
 
 .input:disabled,
@@ -828,7 +829,7 @@ textarea {
 }
 
 .list-divided > li {
-  padding: 12px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--color-outline);
 }
 

@@ -178,6 +178,11 @@ export default function EmployerDashboardPage({ user, onLogout }) {
         body: JSON.stringify({ positions_filled: filledNum }),
       });
       setFeedback(res.message);
+      setVacancyDrafts((prev) => {
+        const next = { ...prev };
+        delete next[job.id];
+        return next;
+      });
       await loadDashboard(selectedJob?.id);
     } catch (err) {
       setError(err.message);
@@ -214,6 +219,11 @@ export default function EmployerDashboardPage({ user, onLogout }) {
         body: JSON.stringify({ status: newStatus }),
       });
       setFeedback(res.message);
+      setVacancyDrafts((prev) => {
+        const next = { ...prev };
+        delete next[job.id];
+        return next;
+      });
       await loadDashboard(selectedJob?.id);
     } catch (err) {
       setError(err.message);

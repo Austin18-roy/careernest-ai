@@ -1,6 +1,7 @@
 import os
+import uuid
 from datetime import datetime, timezone
-from flask import Blueprint, request, jsonify, g, current_app
+from flask import Blueprint, request, jsonify, g, current_app, send_file
 from werkzeug.utils import secure_filename
 from database import db
 from models import JobSeekerProfile, Skill, Education, Experience
@@ -221,6 +222,15 @@ def delete_experience(exp_id):
     }), 200
 
 
+def _is_safe_user_resume_path(path: str, upload_dir: str, user_id: int) -> bool:
+    if not path:
+        return False
+    real_upload = os.path.realpath(upload_dir)
+    real_target = os.path.realpath(path)
+    in_upload_dir = os.path.commonpath([real_upload, real_target]) == real_upload
+    return in_upload_dir and os.path.basename(real_target).startswith(f"user_{user_id}_")
+
+
 @profile_bp.route("/resume", methods=["POST"])
 @login_required(role="job_seeker")
 def upload_resume():
@@ -243,7 +253,7 @@ def upload_resume():
 
     upload_dir = current_app.config["UPLOAD_FOLDER"]
     os.makedirs(upload_dir, exist_ok=True)
-    saved_name = f"user_{user.id}_{filename}"
+    saved_name = f"user_{user.id}_{uuid.uuid4().hex[:8]}_{filename}"
     saved_path = os.path.join(upload_dir, saved_name)
     file.save(saved_path)
 
@@ -251,34 +261,57 @@ def upload_resume():
 
     try:
         extracted_text = extract_text_from_pdf(saved_path)
-    except Exception as exc:
+    except Exception:
+        current_app.logger.exception("Failed to parse uploaded PDF for user_id=%s", user.id)
         if os.path.exists(saved_path):
             os.remove(saved_path)
-        return jsonify({"error": f"Could not read PDF file: {str(exc)}"}), 400
+        return jsonify({"error": "Could not read PDF file. Please ensure it is a valid, unencrypted PDF."}), 400
+
+    if not extracted_text or not extracted_text.strip():
+        if os.path.exists(saved_path):
+            os.remove(saved_path)
+        return jsonify({
+            "error": "No readable text found in this PDF. Please upload a text-based PDF resume."
+        }), 400
 
     extracted_skills = extract_skills_from_text(extracted_text)
+    old_path = user.profile.resume_path if user.profile and user.profile.resume_path else ""
 
-    if not user.profile:
-        user.profile = JobSeekerProfile(user_id=user.id)
-        db.session.add(user.profile)
+    try:
+        if not user.profile:
+            user.profile = JobSeekerProfile(user_id=user.id)
+            db.session.add(user.profile)
 
-    user.profile.resume_filename = filename
-    user.profile.resume_path = saved_path
-    user.profile.resume_size_kb = file_size_kb
-    user.profile.resume_uploaded_at = datetime.now(timezone.utc)
-    user.profile.resume_text = extracted_text
+        user.profile.resume_filename = filename
+        user.profile.resume_path = saved_path
+        user.profile.resume_size_kb = file_size_kb
+        user.profile.resume_uploaded_at = datetime.now(timezone.utc)
+        user.profile.resume_text = extracted_text
 
-    # Add newly identified skills that are not already in user's profile
-    existing_lower = {s.name.lower() for s in user.skills}
-    newly_added = []
-    for skill_name in extracted_skills:
-        if skill_name.lower() not in existing_lower:
-            new_skill = Skill(user_id=user.id, name=skill_name, proficiency="Intermediate")
-            db.session.add(new_skill)
-            existing_lower.add(skill_name.lower())
-            newly_added.append(skill_name)
+        existing_lower = {s.name.lower() for s in user.skills}
+        newly_added = []
+        for skill_name in extracted_skills:
+            if skill_name.lower() not in existing_lower:
+                new_skill = Skill(user_id=user.id, name=skill_name, proficiency="Intermediate")
+                db.session.add(new_skill)
+                existing_lower.add(skill_name.lower())
+                newly_added.append(skill_name)
 
-    db.session.commit()
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Database error saving resume for user_id=%s", user.id)
+        if os.path.exists(saved_path):
+            os.remove(saved_path)
+        return jsonify({"error": "Could not save resume details. Please try again."}), 500
+
+    # Delete previous file only after new file is saved, parsed, and committed
+    if old_path and old_path != saved_path and _is_safe_user_resume_path(old_path, upload_dir, user.id):
+        if os.path.isfile(old_path):
+            try:
+                os.remove(old_path)
+            except OSError:
+                current_app.logger.warning("Could not remove previous resume file for user_id=%s", user.id)
 
     return jsonify({
         "message": "Resume uploaded and parsed successfully.",
@@ -288,3 +321,27 @@ def upload_resume():
         "skills": [s.to_dict() for s in user.skills],
         "completion": compute_profile_completion(user),
     }), 200
+
+
+@profile_bp.route("/resume/download", methods=["GET"])
+@login_required(role="job_seeker")
+def download_resume():
+    user = g.current_user
+    if not user.profile or not user.profile.resume_path or not user.profile.resume_filename:
+        return jsonify({"error": "No resume uploaded."}), 404
+
+    upload_dir = current_app.config["UPLOAD_FOLDER"]
+    stored_path = user.profile.resume_path
+    if not _is_safe_user_resume_path(stored_path, upload_dir, user.id):
+        return jsonify({"error": "Resume file not found."}), 404
+
+    real_path = os.path.realpath(stored_path)
+    if not os.path.isfile(real_path):
+        return jsonify({"error": "Resume file not found."}), 404
+
+    return send_file(
+        real_path,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=user.profile.resume_filename,
+    )

@@ -7,7 +7,7 @@ import JobCard from '../components/JobCard';
 export default function FindJobsPage({ user, onLogout }) {
   const [searchParams] = useSearchParams();
   const [keyword, setKeyword] = useState(searchParams.get('q') || '');
-  const [location, setLocation] = useState('');
+  const [location, setLocation] = useState(searchParams.get('location') || '');
   const [jobType, setJobType] = useState('');
   const [workMode, setWorkMode] = useState('');
   const [experience, setExperience] = useState('');
@@ -15,6 +15,9 @@ export default function FindJobsPage({ user, onLogout }) {
   const [sortBy, setSortBy] = useState('relevance');
 
   const [jobs, setJobs] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [counts, setCounts] = useState({ jobs: 0, saved: 0, applications: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -33,9 +36,13 @@ export default function FindJobsPage({ user, onLogout }) {
       if (experience) params.set('experience', experience);
       if (salary) params.set('salary', salary);
       if (sortBy) params.set('sort', sortBy);
+      params.set('page', String(page));
+      params.set('per_page', '10');
 
       const data = await apiRequest(`/jobs?${params.toString()}`);
       setJobs(data.jobs || []);
+      setTotalResults(data.total ?? (data.jobs || []).length);
+      setTotalPages(data.total_pages || 1);
       setCounts({
         jobs: data.total_available || 0,
         saved: data.saved_count || 0,
@@ -46,6 +53,11 @@ export default function FindJobsPage({ user, onLogout }) {
     } finally {
       setLoading(false);
     }
+  }, [keyword, location, jobType, workMode, experience, salary, sortBy, page]);
+
+  // Reset to page 1 when search or filters change
+  useEffect(() => {
+    setPage(1);
   }, [keyword, location, jobType, workMode, experience, salary, sortBy]);
 
   useEffect(() => {
@@ -111,7 +123,7 @@ export default function FindJobsPage({ user, onLogout }) {
           </p>
         </div>
         <p className="label-md text-muted tabular-nums">
-          Showing {jobs.length} of {counts.jobs} matched jobs
+          Showing {jobs.length} of {totalResults} matching job{totalResults === 1 ? '' : 's'}
         </p>
       </div>
 
@@ -256,6 +268,32 @@ export default function FindJobsPage({ user, onLogout }) {
               busyJobId={busyJobId}
             />
           ))}
+
+          {totalPages > 1 && (
+            <div className="card flex-between flex-wrap" style={{ padding: '12px 16px' }}>
+              <span className="body-sm text-muted tabular-nums">
+                Page {page} of {totalPages} ({totalResults} total)
+              </span>
+              <div className="flex-row gap-sm">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       )}
     </Layout>

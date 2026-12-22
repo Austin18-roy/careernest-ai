@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { apiRequest, getToken, setToken } from './services/api';
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import OverviewDashboard from './pages/OverviewDashboard';
@@ -21,6 +22,16 @@ function ProtectedRoute({ user, requiredRole, children }) {
   return children;
 }
 
+function AuthRedirect({ user, defaultHome }) {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const next = params.get('next');
+  if (user?.role === 'job_seeker' && next && next.startsWith('/')) {
+    return <Navigate to={next} replace />;
+  }
+  return <Navigate to={defaultHome} replace />;
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -35,6 +46,15 @@ export default function App() {
       .then((data) => setUser(data.user))
       .catch(() => setToken(null))
       .finally(() => setCheckingAuth(false));
+  }, []);
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      setToken(null);
+      setUser(null);
+    };
+    window.addEventListener('careernest:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('careernest:unauthorized', onUnauthorized);
   }, []);
 
   const handleAuthSuccess = (token, userData) => {
@@ -69,11 +89,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<LandingPage user={user} onLogout={handleLogout} />} />
         <Route
           path="/login"
           element={
             user ? (
-              <Navigate to={defaultHome} replace />
+              <AuthRedirect user={user} defaultHome={defaultHome} />
             ) : (
               <LoginPage onAuthSuccess={handleAuthSuccess} />
             )
@@ -83,7 +104,7 @@ export default function App() {
           path="/register"
           element={
             user ? (
-              <Navigate to={defaultHome} replace />
+              <AuthRedirect user={user} defaultHome={defaultHome} />
             ) : (
               <RegisterPage onAuthSuccess={handleAuthSuccess} />
             )
